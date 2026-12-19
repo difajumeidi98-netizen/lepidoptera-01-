@@ -20,7 +20,7 @@
       justify-content: space-between;
       min-height: 100dvh;
       margin: 0;
-      padding: 25px 20px;
+      padding: 22px 18px;
       text-align: center;
       transition: background-color 0.25s ease;
     }
@@ -37,7 +37,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      animation: fadeIn 0.5s ease;
+      animation: fadeIn 0.45s ease;
       max-width: 480px;
       width: 100%;
     }
@@ -52,7 +52,7 @@
       width: 115px;
       height: 115px;
       fill: #e0e0e0;
-      margin-bottom: 25px;
+      margin-bottom: 22px;
       cursor: pointer;
       transition: transform 0.3s ease;
       filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.15));
@@ -70,70 +70,68 @@
       font-size: 12px;
       color: #a3a3a3;
       line-height: 1.65;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       border-left: 1px solid #333;
       padding-left: 12px;
       text-align: left;
+      width: 100%;
     }
     .cipher-coords {
-      font-size: 13px;
-      color: #e0e0e0;
+      font-size: 12px;
+      color: #cfcfcf;
       letter-spacing: 2px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       padding: 8px 12px;
       border: 1px solid #222;
       background: #0a0a0a;
+      width: 100%;
     }
-    .scale-grid, .sym-grid, .rune-grid, .abyss-grid {
+    .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       width: 100%;
-      max-width: 310px;
-      margin-bottom: 16px;
+      max-width: 320px;
+      margin-bottom: 14px;
     }
-    .letter-grid {
+    .grid-5 {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 7px;
       width: 100%;
-      max-width: 320px;
-      margin-bottom: 16px;
+      max-width: 325px;
+      margin-bottom: 14px;
     }
-    .scale-cell, .letter-cell, .sym-cell, .rune-cell, .abyss-cell {
+    .cell {
       background: #0a0a0a;
       border: 1px solid #222;
-      color: #888;
+      color: #8c8c8c;
       padding: 13px 4px;
       font-size: 13px;
       letter-spacing: 1px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .rune-cell {
+    .cell.rune {
       font-size: 18px;
-      padding: 14px 4px;
+      padding: 13px 4px;
     }
-    .abyss-cell {
-      font-size: 12px;
-      padding: 14px 4px;
-    }
-    .scale-cell:active, .letter-cell:active, .sym-cell:active, .rune-cell:active, .abyss-cell:active {
+    .cell:active {
       transform: scale(0.95);
     }
-    .scale-cell.locked, .letter-cell.locked, .sym-cell.locked, .rune-cell.locked, .abyss-cell.locked {
+    .cell.locked {
       border-color: #d4d4d4;
       color: #fff;
       background: #171717;
     }
     .status-line {
       font-size: 11px;
-      color: #555;
+      color: #666;
       letter-spacing: 2px;
-      height: 16px;
+      min-height: 16px;
     }
     .clue-hint {
-      margin-top: 18px;
+      margin-top: 16px;
       font-size: 12px;
       color: #777;
       font-style: italic;
@@ -143,28 +141,157 @@
       color: #555;
       letter-spacing: 2px;
     }
+
+    /* Sector 07: Kinetic JS Arena */
+    .kinetic-arena {
+      position: relative;
+      width: 100%;
+      max-width: 330px;
+      height: 250px;
+      border: 1px solid #1f1f1f;
+      background: radial-gradient(circle at center, #0e0e0e 0%, #050505 75%);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .orbit-node {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border: 1px solid #383838;
+      background: #0b0b0b;
+      color: #cfcfcf;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .orbit-node.locked {
+      border-color: #fff;
+      background: #1d1d1d;
+      color: #fff;
+    }
+
+    /* Sector 08: CSS Safe / Vault */
+    .vault-wrapper {
+      perspective: 900px;
+      width: 100%;
+      max-width: 320px;
+      margin-bottom: 14px;
+    }
+    .vault-frame {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      border: 2px solid #2b2b2b;
+      background: #070707;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .vault-paper {
+      width: 84%;
+      padding: 14px 12px;
+      background: #d8d3c5;
+      color: #111;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      line-height: 1.65;
+      border: 1px solid #8c8575;
+      transform: translateY(10px) rotate(-1.5deg);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+      opacity: 0;
+      transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s;
+    }
+    .vault-frame.open .vault-paper {
+      opacity: 1;
+      transform: translateY(0) rotate(-1deg);
+    }
+    .vault-door {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #171717 0%, #0b0b0b 65%, #141414 100%);
+      border-right: 3px solid #3a3a3a;
+      transform-origin: left center;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 2;
+    }
+    .vault-frame.open .vault-door {
+      transform: rotateY(-112deg);
+      pointer-events: none;
+    }
+    .vault-dial {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid #555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #e0e0e0;
+      background: #080808;
+      transition: transform 0.35s ease;
+    }
+    .vault-tumblers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 320px;
+      margin-bottom: 12px;
+    }
+    .tumbler-btn {
+      background: #0a0a0a;
+      border: 1px solid #262626;
+      color: #999;
+      padding: 10px 6px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .tumbler-btn.locked {
+      border-color: #d4d4d4;
+      color: #fff;
+      background: #171717;
+    }
+
     .terminus-seal {
       border: 1px solid #333;
       background: #090909;
       padding: 22px 18px;
       width: 100%;
-      max-width: 340px;
-      letter-spacing: 2px;
+      max-width: 360px;
+      letter-spacing: 1.8px;
       font-size: 12px;
       color: #e0e0e0;
-      line-height: 1.8;
+      line-height: 1.85;
+      text-align: left;
+      margin-top: 14px;
+      display: none;
     }
     .terminus-seal.sealed {
+      display: block;
       border-color: #d4d4d4;
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.09);
     }
   </style>
 </head>
 <body>
 
-  <div class="header">SECTOR <span id="sector-num">01</span> // 06</div>
+  <div class="header">SECTOR <span id="sector-num">01</span> // 12</div>
 
-  <!-- STAGE 1 -->
+  <!-- 01 -->
   <div class="stage active" id="page-1">
     <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e0e0e0" stroke-width="1.5" fill="none"/>
@@ -183,7 +310,7 @@
     <div class="clue-hint">Touch the chrysalis to awaken.</div>
   </div>
 
-  <!-- STAGE 2 -->
+  <!-- 02 -->
   <div class="stage" id="page-2">
     <div class="riddle-box">
       I. Begin with the prime key that summoned you.<br>
@@ -191,12 +318,11 @@
       III. Count the limbs that anchor the imago.<br>
       IV. End with the reflection of your beginning.
     </div>
-
-    <div class="scale-grid" id="grid-p2"></div>
+    <div class="grid-4" id="grid-p2"></div>
     <div class="status-line" id="status-p2">SEQUENCE: 0 / 4</div>
   </div>
 
-  <!-- STAGE 3 -->
+  <!-- 03 -->
   <div class="stage" id="page-3">
     <div class="riddle-box">
       SILENT WINGS FOLD IN SHADOW<br>
@@ -204,71 +330,152 @@
       SEEK TRUTH INSIDE THE VOID<br>
       AWAKEN BEYOND MORTAL SIGHT
     </div>
-
     <div class="cipher-coords">4:3:1 &nbsp; 1:5:5 &nbsp; 3:2:2 &nbsp; 2:3:1 &nbsp; 4:4:4</div>
-
-    <div class="letter-grid" id="grid-p3"></div>
+    <div class="grid-5" id="grid-p3"></div>
     <div class="status-line" id="status-p3">GLYPHS: 0 / 5</div>
   </div>
 
-  <!-- STAGE 4 -->
+  <!-- 04 -->
   <div class="stage" id="page-4">
     <div class="riddle-box">
       HEX TO ASCII &rarr; MIRROR THE WING AXIS.<br>
       Decode the first four glyphs of the adult form.<br>
       Strike each mirrored node in exact order.
     </div>
-
     <div class="cipher-coords">0x49 &nbsp; 0x4D &nbsp; 0x41 &nbsp; 0x47</div>
-
-    <div class="sym-grid" id="grid-p4"></div>
+    <div class="grid-4" id="grid-p4"></div>
     <div class="status-line" id="status-p4">SYMMETRY: 0 / 4</div>
   </div>
 
-  <!-- STAGE 5 -->
+  <!-- 05 -->
   <div class="stage" id="page-5">
     <div class="riddle-box">
       FUTHARK PRIME LOCK // 4099<br>
       &#x16B2; = 4 &nbsp; &#x16DF; = 0 &nbsp; &#x16C9; = 9<br>
       Bind the four runes to seal the threshold.
     </div>
-
-    <div class="rune-grid" id="grid-p5"></div>
+    <div class="grid-4" id="grid-p5"></div>
     <div class="status-line" id="status-p5">SEAL: 0 / 4</div>
   </div>
-
-  <!-- STAGE 6 -->
+    <!-- 06 -->
   <div class="stage" id="page-6">
     <div class="riddle-box">
-      NOCTURNE REMAINDER // NO PLAINTEXT<br>
-      [1] (4099 mod 17) &rarr; node index<br>
-      [2] ROT13(last glyph of MORPH)<br>
-      [3] 11th prime mod 16<br>
-      [4] digit_sum(4099) mod 16
+      NOCTURNE CONCORDANCE // NO DIRECT KEY<br>
+      Mask = (sector_count_passed) XOR 0x0E<br>
+      Cipher stream: [0x0F, 0x07, 0x02, 0x0B]<br>
+      Recover plaintext nodes via stream XOR mask, then strike.
     </div>
+    <div class="cipher-coords">SEED: (P05_PASS ^ 0x0E) &nbsp;|&nbsp; PRIME_OFFSET: 17</div>
+    <div class="grid-4" id="grid-p6"></div>
+    <div class="status-line" id="status-p6">CONCORDANCE: 0 / 4</div>
+  </div>
 
-    <div class="cipher-coords">0x02 &nbsp; 0x0A &nbsp; 0x0E &nbsp; 0x06</div>
+  <!-- 07 -->
+  <div class="stage" id="page-7">
+    <div class="riddle-box">
+      KINETIC SWARM // ORBITAL LOCK<br>
+      Intercept the four migrating scales in ascending harmonic order:<br>
+      alpha &rarr; beta &rarr; gamma &rarr; delta.
+    </div>
+    <div class="kinetic-arena" id="arena-p7"></div>
+    <div class="status-line" id="status-p7">INTERCEPTS: 0 / 4</div>
+  </div>
 
-    <div class="abyss-grid" id="grid-p6"></div>
-    <div class="status-line" id="status-p6">ABYSS: 0 / 4</div>
-    <div class="terminus-seal" id="terminus-box" style="margin-top: 14px; display: none;">
-      LEPIDOPTERA-01 // 4099<br>
-      WINGS UNFOLDED.<br>
-      NO RETURN.
+  <!-- 08 -->
+  <div class="stage" id="page-8">
+    <div class="riddle-box">
+      IRON CHRYSALIS VAULT<br>
+      Tumbler law: (4+0+9+9)=22 &rarr; mod 3 = 1, then +1, then +1.<br>
+      Engage tumblers 2 &rarr; 3 &rarr; 1 to unseal the door.
+    </div>
+    <div class="vault-tumblers" id="tumblers-p8"></div>
+    <div class="vault-wrapper">
+      <div class="vault-frame" id="vault-frame">
+        <div class="vault-door" id="vault-door">
+          <div class="vault-dial" id="vault-dial">00</div>
+          <div style="font-size:10px;letter-spacing:2px;color:#777;">LOCKED</div>
+        </div>
+        <div class="vault-paper" id="vault-paper">
+          RETAIN FOR SECTOR XI:<br>
+          <strong>V-09-K-04</strong><br>
+          BURN AFTER READING.
+        </div>
+      </div>
+    </div>
+    <div class="status-line" id="status-p8">VAULT: SEALED</div>
+  </div>
+
+  <!-- 09 -->
+  <div class="stage" id="page-9">
+    <div class="riddle-box">
+      SPATIAL LATTICE // VECTOR TRACE<br>
+      Trace the diagonal vectors on the 4x4 plane:<br>
+      (1,1) &rarr; (2,2) &rarr; (3,3) &rarr; (4,4).
+    </div>
+    <div class="grid-4" id="grid-p9"></div>
+    <div class="status-line" id="status-p9">VECTORS: 0 / 4</div>
+  </div>
+
+  <!-- 10 -->
+  <div class="stage" id="page-10">
+    <div class="riddle-box">
+      ECHO CHAMBER // PRIME RESIDUE<br>
+      Discard mirrored duplicates of 07 and 11.<br>
+      Strike the four non-twin primes in ascending order.
+    </div>
+    <div class="grid-4" id="grid-p10"></div>
+    <div class="status-line" id="status-p10">RESIDUE: 0 / 4</div>
+  </div>
+
+  <!-- 11 -->
+  <div class="stage" id="page-11">
+    <div class="riddle-box">
+      PAPER CONCORDANCE<br>
+      Recall the slip recovered inside the vault chamber.<br>
+      Strike its four tokens in exact inscription order.
+    </div>
+    <div class="grid-4" id="grid-p11"></div>
+    <div class="status-line" id="status-p11">INSCRIPTION: 0 / 4</div>
+  </div>
+
+  <!-- 12 -->
+  <div class="stage" id="page-12">
+    <div class="riddle-box">
+      TERMINUS // FINAL ASCENSION<br>
+      Complete the reverse reflection of 4099:<br>
+      9 &rarr; 9 &rarr; 0 &rarr; 4.
+    </div>
+    <div class="grid-4" id="grid-p12"></div>
+    <div class="status-line" id="status-p12">ASCENSION: 0 / 4</div>
+    <div class="terminus-seal" id="terminus-box">
+      CONGRATULATIONS.<br>
+      YOU HAVE COMPLETED LEPIDOPTERA-01 // 4099.<br><br>
+      THE CHRYSALIS IS SHATTERED.<br>
+      YOUR PATTERN IS NOW PART OF THE SWARM.<br>
+      SEEK THE NEXT FREQUENCY IN SILENCE.
     </div>
   </div>
 
   <div class="phase-tag" id="phase-label">PHASE I // AWAKENING</div>
 
   <script>
+    const TOTAL_PAGES = 12;
     let currentPage = 1;
+    let passedSectorsCount = 0;
+
     const labels = [
       "PHASE I // AWAKENING",
       "PHASE II // THE SCALE CIPHER",
       "PHASE III // LIBER LEPIDOPTERA",
       "PHASE IV // BILATERAL SYMMETRY",
-      "PHASE V // TERMINUS",
-      "PHASE VI // NOCTURNE"
+      "PHASE V // FUTHARK PRIME LOCK",
+      "PHASE VI // NOCTURNE",
+      "PHASE VII // KINETIC SWARM",
+      "PHASE VIII // IRON CHRYSALIS VAULT",
+      "PHASE IX // SPATIAL LATTICE",
+      "PHASE X // ECHO CHAMBER",
+      "PHASE XI // PAPER CONCORDANCE",
+      "PHASE XII // TERMINUS"
     ];
 
     history.pushState(null, null, location.href);
@@ -277,7 +484,8 @@
     };
 
     function advanceTo(nextPage) {
-      if (nextPage <= currentPage || nextPage > 6) return;
+      if (nextPage <= currentPage || nextPage > TOTAL_PAGES) return;
+      passedSectorsCount = currentPage;
       document.getElementById('page-' + currentPage).classList.remove('active');
       document.getElementById('page-' + nextPage).classList.add('active');
       currentPage = nextPage;
@@ -296,193 +504,318 @@
       }, 450);
     }
 
-    // STAGE 1
+    function bindSequenceGrid({ gridId, statusId, items, target, statusPrefix, doneText, onComplete, isRune = false }) {
+      const grid = document.getElementById(gridId);
+      const statusEl = document.getElementById(statusId);
+      let step = 0;
+      let finished = false;
+
+      items.forEach(item => {
+        const val = typeof item === 'string' ? item : item.value;
+        const id = typeof item === 'string' ? item : item.id;
+        const cell = document.createElement('div');
+        cell.className = 'cell' + (isRune ? ' rune' : '');
+        cell.textContent = val;
+        cell.addEventListener('click', () => {
+          if (finished || cell.classList.contains('locked')) return;
+          if (id === target[step]) {
+            cell.classList.add('locked');
+            step++;
+            statusEl.textContent = `${statusPrefix}: ${step} / ${target.length}`;
+            if (step === target.length) {
+              finished = true;
+              statusEl.textContent = doneText;
+              if (onComplete) setTimeout(onComplete, 650);
+            }
+          } else {
+            step = 0;
+            grid.querySelectorAll('.cell').forEach(c => c.classList.remove('locked'));
+            triggerError(statusEl, `${statusPrefix}: 0 / ${target.length}`);
+          }
+        });
+        grid.appendChild(cell);
+      });
+    }
+
+    // 01
     document.getElementById('trigger-1').addEventListener('click', () => advanceTo(2));
 
-    // STAGE 2
-    const decoysP2 = [
-      "02", "04", "06", "08",
-      "12", "16", "3301", "4019",
-      "4099", "4909", "9049", "9904",
-      "108", "773", "00", "01"
-    ];
-    const targetP2 = ["4099", "04", "06", "9904"];
-    let stepP2 = 0;
-
-    const gridP2 = document.getElementById('grid-p2');
-    const statusP2 = document.getElementById('status-p2');
-
-    decoysP2.forEach(val => {
-      const cell = document.createElement('div');
-      cell.className = 'scale-cell';
-      cell.textContent = val;
-      cell.addEventListener('click', () => {
-        if (cell.classList.contains('locked')) return;
-        if (val === targetP2[stepP2]) {
-          cell.classList.add('locked');
-          stepP2++;
-          statusP2.textContent = `SEQUENCE: ${stepP2} / 4`;
-          if (stepP2 === targetP2.length) {
-            statusP2.textContent = "KEY ACCEPTED";
-            setTimeout(() => advanceTo(3), 650);
-          }
-        } else {
-          stepP2 = 0;
-          gridP2.querySelectorAll('.scale-cell').forEach(c => c.classList.remove('locked'));
-          triggerError(statusP2, "SEQUENCE: 0 / 4");
-        }
-      });
-      gridP2.appendChild(cell);
+    // 02
+    bindSequenceGrid({
+      gridId: 'grid-p2',
+      statusId: 'status-p2',
+      items: [
+        "02", "04", "06", "08",
+        "12", "16", "3301", "4019",
+        "4099", "4909", "9049", "9904",
+        "108", "773", "00", "01"
+      ],
+      target: ["4099", "04", "06", "9904"],
+      statusPrefix: "SEQUENCE",
+      doneText: "KEY ACCEPTED",
+      onComplete: () => advanceTo(3)
     });
 
-    // STAGE 3
-    const lettersP3 = [
-      "A", "B", "D", "E", "G",
-      "H", "I", "K", "L", "M",
-      "N", "O", "P", "R", "S",
-      "T", "U", "V", "W", "Y"
-    ];
-    const targetP3 = ["M", "O", "R", "P", "H"];
-    let stepP3 = 0;
-
-    const gridP3 = document.getElementById('grid-p3');
-    const statusP3 = document.getElementById('status-p3');
-
-    lettersP3.forEach(char => {
-      const cell = document.createElement('div');
-      cell.className = 'letter-cell';
-      cell.textContent = char;
-      cell.addEventListener('click', () => {
-        if (cell.classList.contains('locked')) return;
-        if (char === targetP3[stepP3]) {
-          cell.classList.add('locked');
-          stepP3++;
-          statusP3.textContent = `GLYPHS: ${stepP3} / 5`;
-          if (stepP3 === targetP3.length) {
-            statusP3.textContent = "CIPHER DECODED";
-            setTimeout(() => advanceTo(4), 650);
-          }
-        } else {
-          stepP3 = 0;
-          gridP3.querySelectorAll('.letter-cell').forEach(c => c.classList.remove('locked'));
-          triggerError(statusP3, "GLYPHS: 0 / 5");
-        }
-      });
-      gridP3.appendChild(cell);
+    // 03
+    bindSequenceGrid({
+      gridId: 'grid-p3',
+      statusId: 'status-p3',
+      items: [
+        "A", "B", "D", "E", "G",
+        "H", "I", "K", "L", "M",
+        "N", "O", "P", "R", "S",
+        "T", "U", "V", "W", "Y"
+      ],
+      target: ["M", "O", "R", "P", "H"],
+      statusPrefix: "GLYPHS",
+      doneText: "CIPHER DECODED",
+      onComplete: () => advanceTo(4)
     });
 
-    // STAGE 4
-    const cellsP4 = [
-      { id: "L1", label: "I" }, { id: "L2", label: "X" }, { id: "R2", label: "Z" }, { id: "R1", label: "I" },
-      { id: "L3", label: "M" }, { id: "L4", label: "Q" }, { id: "R4", label: "W" }, { id: "R3", label: "M" },
-      { id: "L5", label: "A" }, { id: "L6", label: "E" }, { id: "R6", label: "N" }, { id: "R5", label: "A" },
-      { id: "L7", label: "G" }, { id: "L8", label: "O" }, { id: "R8", label: "S" }, { id: "R7", label: "G" }
-    ];
-    const targetP4 = ["R1", "R3", "R5", "R7"];
-    let stepP4 = 0;
-
-    const gridP4 = document.getElementById('grid-p4');
-    const statusP4 = document.getElementById('status-p4');
-
-    cellsP4.forEach(item => {
-      const cell = document.createElement('div');
-      cell.className = 'sym-cell';
-      cell.textContent = item.label;
-      cell.dataset.id = item.id;
-      cell.addEventListener('click', () => {
-        if (cell.classList.contains('locked')) return;
-        if (item.id === targetP4[stepP4]) {
-          cell.classList.add('locked');
-          stepP4++;
-          statusP4.textContent = `SYMMETRY: ${stepP4} / 4`;
-          if (stepP4 === targetP4.length) {
-            statusP4.textContent = "AXIS ALIGNED";
-            setTimeout(() => advanceTo(5), 650);
-          }
-        } else {
-          stepP4 = 0;
-          gridP4.querySelectorAll('.sym-cell').forEach(c => c.classList.remove('locked'));
-          triggerError(statusP4, "SYMMETRY: 0 / 4");
-        }
-      });
-      gridP4.appendChild(cell);
+    // 04
+    bindSequenceGrid({
+      gridId: 'grid-p4',
+      statusId: 'status-p4',
+      items: [
+        { id: "L1", value: "I" }, { id: "L2", value: "X" }, { id: "R2", value: "Z" }, { id: "R1", value: "I" },
+        { id: "L3", value: "M" }, { id: "L4", value: "Q" }, { id: "R4", value: "W" }, { id: "R3", value: "M" },
+        { id: "L5", value: "A" }, { id: "L6", value: "E" }, { id: "R6", value: "N" }, { id: "R5", value: "A" },
+        { id: "L7", value: "G" }, { id: "L8", value: "O" }, { id: "R8", value: "S" }, { id: "R7", value: "G" }
+      ],
+      target: ["R1", "R3", "R5", "R7"],
+      statusPrefix: "SYMMETRY",
+      doneText: "AXIS ALIGNED",
+      onComplete: () => advanceTo(5)
     });
 
-    // STAGE 5 (duplicate 9 rune added so 4099 can be locked without reset)
-    const runesP5 = [
-      "\u16B2", "\u16DF", "\u16C9", "\u16CA",
-      "\u16A0", "\u16B1", "\u16C1", "\u16D2",
-      "\u16D6", "\u16DA", "\u16DE", "\u16C9",
-      "\u16A6", "\u16B9", "\u16C7", "\u16DC"
-    ];
-    const targetP5 = ["\u16B2", "\u16DF", "\u16C9", "\u16C9"];
-    let stepP5 = 0;
-
-    const gridP5 = document.getElementById('grid-p5');
-    const statusP5 = document.getElementById('status-p5');
-
-    runesP5.forEach((rune, idx) => {
-      const cell = document.createElement('div');
-      cell.className = 'rune-cell';
-      cell.textContent = rune;
-      cell.dataset.idx = idx;
-      cell.addEventListener('click', () => {
-        if (cell.classList.contains('locked')) return;
-        if (rune === targetP5[stepP5]) {
-          cell.classList.add('locked');
-          stepP5++;
-          statusP5.textContent = `SEAL: ${stepP5} / 4`;
-          if (stepP5 === targetP5.length) {
-            statusP5.textContent = "TERMINUS SEALED";
-            setTimeout(() => advanceTo(6), 650);
-          }
-        } else {
-          stepP5 = 0;
-          gridP5.querySelectorAll('.rune-cell').forEach(c => c.classList.remove('locked'));
-          triggerError(statusP5, "SEAL: 0 / 4");
-        }
-      });
-      gridP5.appendChild(cell);
+    // 05
+    bindSequenceGrid({
+      gridId: 'grid-p5',
+      statusId: 'status-p5',
+      items: [
+        "\u16B2", "\u16DF", "\u16C9", "\u16CA",
+        "\u16A0", "\u16B1", "\u16C1", "\u16D2",
+        "\u16D6", "\u16DA", "\u16DE", "\u16C9",
+        "\u16A6", "\u16B9", "\u16C7", "\u16DC"
+      ],
+      target: ["\u16B2", "\u16DF", "\u16C9", "\u16C9"],
+      statusPrefix: "SEAL",
+      doneText: "THRESHOLD SEALED",
+      onComplete: () => advanceTo(6),
+      isRune: true
     });
 
-    // STAGE 6 (4099 % 17 = 2, ROT13(H) = U -> index 10, prime[11] = 31 % 16 = 15, sum(4099) = 22 % 16 = 6)
-    const nodesP6 = [
-      "00", "01", "02", "03",
-      "04", "05", "06", "07",
-      "08", "09", "0A", "0B",
-      "0C", "0D", "0E", "0F"
-    ];
-    const targetP6 = ["02", "0A", "0F", "06"];
-    let stepP6 = 0;
-    let sealedP6 = false;
+    // 06
+    (function initSector6() {
+      const cipherStream = [0x0F, 0x07, 0x02, 0x0B];
+      const grid = document.getElementById('grid-p6');
+      const statusEl = document.getElementById('status-p6');
+      const nodes = [
+        "00", "01", "02", "03",
+        "04", "05", "06", "07",
+        "08", "09", "0A", "0B",
+        "0C", "0D", "0E", "0F"
+      ];
+      let step = 0;
+      let finished = false;
 
-    const gridP6 = document.getElementById('grid-p6');
-    const statusP6 = document.getElementById('status-p6');
-    const terminusBox = document.getElementById('terminus-box');
+      function getTargetP6() {
+        const mask = ((passedSectorsCount || 5) ^ 0x0E) & 0x0F;
+        return cipherStream.map(v => String((v ^ mask) & 0x0F).padStart(2, '0').toUpperCase().replace(/^(\d)$/, '0$1'));
+      }
 
-    nodesP6.forEach(val => {
-      const cell = document.createElement('div');
-      cell.className = 'abyss-cell';
-      cell.textContent = val;
-      cell.addEventListener('click', () => {
-        if (sealedP6 || cell.classList.contains('locked')) return;
-        if (val === targetP6[stepP6]) {
-          cell.classList.add('locked');
-          stepP6++;
-          statusP6.textContent = `ABYSS: ${stepP6} / 4`;
-          if (stepP6 === targetP6.length) {
-            sealedP6 = true;
-            statusP6.textContent = "NOCTURNE LOCKED";
-            terminusBox.style.display = "block";
-            terminusBox.classList.add("sealed");
+      nodes.forEach(val => {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.textContent = val;
+        cell.addEventListener('click', () => {
+          if (finished || cell.classList.contains('locked')) return;
+          const target = getTargetP6();
+          if (val === target[step]) {
+            cell.classList.add('locked');
+            step++;
+            statusEl.textContent = `CONCORDANCE: ${step} / 4`;
+            if (step === 4) {
+              finished = true;
+              statusEl.textContent = "CONCORDANCE LOCKED";
+              setTimeout(() => advanceTo(7), 650);
+            }
+          } else {
+            step = 0;
+            grid.querySelectorAll('.cell').forEach(c => c.classList.remove('locked'));
+            triggerError(statusEl, "CONCORDANCE: 0 / 4");
           }
-        } else {
-          stepP6 = 0;
-          gridP6.querySelectorAll('.abyss-cell').forEach(c => c.classList.remove('locked'));
-          triggerError(statusP6, "ABYSS: 0 / 4");
-        }
+        });
+        grid.appendChild(cell);
       });
-      gridP6.appendChild(cell);
+    })();
+
+    // 07
+    (function initSector7() {
+      const arena = document.getElementById('arena-p7');
+      const statusEl = document.getElementById('status-p7');
+      const order = ["alpha", "beta", "gamma", "delta"];
+      const labelsMap = { alpha: "α", beta: "β", gamma: "γ", delta: "δ" };
+      const configs = [
+        { id: "delta", rx: 105, ry: 72, speed: 0.018, phase: 0.0 },
+        { id: "beta",  rx: 82,  ry: 54, speed: -0.024, phase: 1.6 },
+        { id: "alpha", rx: 112, ry: 64, speed: 0.015, phase: 3.1 },
+        { id: "gamma", rx: 66,  ry: 78, speed: -0.02, phase: 4.7 },
+        { id: "noise1", rx: 94, ry: 48, speed: 0.027, phase: 0.9, label: "ε" },
+        { id: "noise2", rx: 58, ry: 62, speed: -0.03, phase: 2.5, label: "ζ" }
+      ];
+
+      let step = 0;
+      let finished = false;
+      const nodeEls = configs.map(cfg => {
+        const el = document.createElement('div');
+        el.className = 'orbit-node';
+        el.textContent = labelsMap[cfg.id] || cfg.label;
+        el.addEventListener('click', () => {
+          if (finished || el.classList.contains('locked')) return;
+          if (cfg.id === order[step]) {
+            el.classList.add('locked');
+            step++;
+            statusEl.textContent = `INTERCEPTS: ${step} / 4`;
+            if (step === 4) {
+              finished = true;
+              statusEl.textContent = "SWARM ALIGNED";
+              setTimeout(() => advanceTo(8), 650);
+            }
+          } else {
+            step = 0;
+            nodeEls.forEach(n => n.el.classList.remove('locked'));
+            triggerError(statusEl, "INTERCEPTS: 0 / 4");
+          }
+        });
+        arena.appendChild(el);
+        return { cfg, el };
+      });
+
+      let t = 0;
+      function tick() {
+        t += 1;
+        const cx = arena.clientWidth / 2 || 165;
+        const cy = arena.clientHeight / 2 || 125;
+        nodeEls.forEach(({ cfg, el }) => {
+          const angle = t * cfg.speed + cfg.phase;
+          const x = cx + Math.cos(angle) * cfg.rx;
+          const y = cy + Math.sin(angle) * cfg.ry;
+          el.style.left = x + "px";
+          el.style.top = y + "px";
+        });
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    // 08
+    (function initSector8() {
+      const wrap = document.getElementById('tumblers-p8');
+      const frame = document.getElementById('vault-frame');
+      const dial = document.getElementById('vault-dial');
+      const statusEl = document.getElementById('status-p8');
+      const target = ["T2", "T3", "T1"];
+      let step = 0;
+      let opened = false;
+      let angle = 0;
+
+      const btns = ["T1", "T2", "T3"].map((id, idx) => {
+        const b = document.createElement('button');
+        b.className = 'tumbler-btn';
+        b.textContent = `TUMBLER 0${idx + 1}`;
+        b.addEventListener('click', () => {
+          if (opened || b.classList.contains('locked')) return;
+          angle += 120;
+          dial.style.transform = `rotate(${angle}deg)`;
+          dial.textContent = String((step + 1) * 33).padStart(2, '0');
+          if (id === target[step]) {
+            b.classList.add('locked');
+            step++;
+            statusEl.textContent = `VAULT: ${step} / 3`;
+            if (step === 3) {
+              opened = true;
+              frame.classList.add('open');
+              dial.textContent = "OK";
+              statusEl.textContent = "VAULT OPEN // NOTE EXPOSED";
+              setTimeout(() => advanceTo(9), 2400);
+            }
+          } else {
+            step = 0;
+            btns.forEach(btn => btn.classList.remove('locked'));
+            dial.textContent = "00";
+            triggerError(statusEl, "VAULT: SEALED");
+          }
+        });
+        wrap.appendChild(b);
+        return b;
+      });
+    })();
+
+    // 09
+    bindSequenceGrid({
+      gridId: 'grid-p9',
+      statusId: 'status-p9',
+      items: [
+        { id: "1,1", value: "·" }, { id: "1,2", value: "×" }, { id: "1,3", value: "×" }, { id: "1,4", value: "┼" },
+        { id: "2,1", value: "×" }, { id: "2,2", value: "·" }, { id: "2,3", value: "┼" }, { id: "2,4", value: "×" },
+        { id: "3,1", value: "×" }, { id: "3,2", value: "┼" }, { id: "3,3", value: "·" }, { id: "3,4", value: "×" },
+        { id: "4,1", value: "┼" }, { id: "4,2", value: "×" }, { id: "4,3", value: "×" }, { id: "4,4", value: "·" }
+      ],
+      target: ["1,1", "2,2", "3,3", "4,4"],
+      statusPrefix: "VECTORS",
+      doneText: "LATTICE ALIGNED",
+      onComplete: () => advanceTo(10)
+    });
+
+    // 10
+    bindSequenceGrid({
+      gridId: 'grid-p10',
+      statusId: 'status-p10',
+      items: [
+        { id: "D1", value: "07" }, { id: "P1", value: "02" }, { id: "D2", value: "11" }, { id: "P2", value: "03" },
+        { id: "D3", value: "70" }, { id: "P3", value: "05" }, { id: "D4", value: "11" }, { id: "P4", value: "13" },
+        { id: "D5", value: "07" }, { id: "D6", value: "31" }, { id: "D7", value: "17" }, { id: "D8", value: "19" },
+        { id: "D9", value: "23" }, { id: "D10", value: "29" }, { id: "D11", value: "37" }, { id: "D12", value: "41" }
+      ],
+      target: ["P1", "P2", "P3", "P4"],
+      statusPrefix: "RESIDUE",
+      doneText: "ECHO RESOLVED",
+      onComplete: () => advanceTo(11)
+    });
+
+    // 11
+    bindSequenceGrid({
+      gridId: 'grid-p11',
+      statusId: 'status-p11',
+      items: [
+        "V", "09", "K", "04",
+        "X", "08", "M", "01",
+        "R", "07", "L", "02",
+        "S", "06", "N", "03"
+      ],
+      target: ["V", "09", "K", "04"],
+      statusPrefix: "INSCRIPTION",
+      doneText: "CONCORDANCE MATCHED",
+      onComplete: () => advanceTo(12)
+    });
+
+    // 12
+    bindSequenceGrid({
+      gridId: 'grid-p12',
+      statusId: 'status-p12',
+      items: [
+        "9", "0", "4", "1",
+        "8", "7", "6", "5",
+        "3", "2", "9", "4",
+        "0", "9", "4", "0"
+      ],
+      target: ["9", "9", "0", "4"],
+      statusPrefix: "ASCENSION",
+      doneText: "TERMINUS SEALED",
+      onComplete: () => {
+        document.getElementById('terminus-box').classList.add('sealed');
+      }
     });
   </script>
 </body>
