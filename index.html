@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LEPIDOPTERA-01</title>
   <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
     body {
       background-color: #050505;
       color: #d4d4d4;
@@ -12,59 +16,197 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       height: 100vh;
       margin: 0;
+      padding: 30px 20px;
       text-align: center;
-      padding: 20px;
+      overflow: hidden;
     }
-    svg {
-      width: 120px;
-      height: 120px;
+    .header {
+      font-size: 11px;
+      color: #555;
+      letter-spacing: 3px;
+    }
+    .stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.4s ease;
+      max-width: 500px;
+    }
+    .stage.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    svg.butterfly {
+      width: 110px;
+      height: 110px;
       fill: #e0e0e0;
-      margin-bottom: 30px;
-      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
+      margin-bottom: 25px;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.15));
     }
     p {
-      max-width: 500px;
       line-height: 1.6;
       letter-spacing: 1px;
       font-size: 14px;
+      margin: 0;
     }
-    .code {
-      margin-top: 25px;
+    .phase-tag {
+      margin-top: 22px;
       color: #666;
       font-size: 12px;
+      letter-spacing: 2px;
+    }
+    .empty-slot {
+      border: 1px dashed #2a2a2a;
+      padding: 40px 30px;
+      color: #444;
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+    /* Navigasi Arah (D-Pad Minimalis) */
+    .nav-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .nav-btn {
+      background: #0d0d0d;
+      border: 1px solid #262626;
+      color: #888;
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      border-color: #d4d4d4;
+      color: #fff;
+      background: #161616;
+    }
+    .nav-btn:disabled {
+      opacity: 0.2;
+      cursor: default;
+    }
+    .nav-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #555;
     }
   </style>
 </head>
 <body>
 
-  <!-- 01001100 01000101 01010000 01001001 01000100 01001111 01010000 01010100 01000101 01010010 01000001 -->
-  <!-- LOOK CLOSER AT THE CHRYSALIS. KEY: IMAGO-4099 -->
+  <div class="header">SECTOR <span id="sector-num">01</span> // 05</div>
 
-  <svg viewBox="0 0 100 100" xmlns="http://w3.org">
-    <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e0e0e0" stroke-width="1.5" fill="none"/>
-    <path d="M48 38 C30 15, 5 20, 12 45 C16 58, 35 55, 48 50 Z"/>
-    <path d="M52 38 C70 15, 95 20, 88 45 C84 58, 65 55, 52 50 Z"/>
-    <path d="M48 52 C32 56, 18 75, 30 85 C38 92, 46 75, 49 62 Z"/>
-    <path d="M52 52 C68 56, 82 75, 70 85 C62 92, 54 75, 51 62 Z"/>
-    <rect x="48.5" y="34" width="3" height="32" rx="1.5"/>
-  </svg>
+  <!-- HALAMAN 1 (AWAL) -->
+  <div class="stage active" id="page-1">
+    <svg class="butterfly" viewBox="0 0 100 100" xmlns="http://w3.org">
+      <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e0e0e0" stroke-width="1.5" fill="none"/>
+      <path d="M48 38 C30 15, 5 20, 12 45 C16 58, 35 55, 48 50 Z"/>
+      <path d="M52 38 C70 15, 95 20, 88 45 C84 58, 65 55, 52 50 Z"/>
+      <path d="M48 52 C32 56, 18 75, 30 85 C38 92, 46 75, 49 62 Z"/>
+      <path d="M52 52 C68 56, 82 75, 70 85 C62 92, 54 75, 51 62 Z"/>
+      <rect x="48.5" y="34" width="3" height="32" rx="1.5"/>
+    </svg>
+    <p>
+      Greetings.<br><br>
+      We are looking for minds capable of seeing beyond the chrysalis.<br>
+      Everything you need to begin is already before your eyes.<br><br>
+      Good luck.<br>
+      <strong>4099</strong>
+    </p>
+    <div class="phase-tag">PHASE I // METAMORPHOSIS</div>
+  </div>
 
-  <p>
-    Greetings.<br><br>
-    We are looking for minds capable of seeing beyond the chrysalis.<br>
-    Everything you need to begin is already before your eyes.<br><br>
-    Good luck.<br>
-    <strong>4099</strong>
-  </p>
+  <!-- HALAMAN 2 (KOSONG) -->
+  <div class="stage" id="page-2">
+    <div class="empty-slot">[ 02 // EMPTY CHAMBER ]</div>
+    <div class="phase-tag">PHASE II // UNASSIGNED</div>
+  </div>
 
-  <div class="code">PHASE I // METAMORPHOSIS</div>
+  <!-- HALAMAN 3 (KOSONG) -->
+  <div class="stage" id="page-3">
+    <div class="empty-slot">[ 03 // EMPTY CHAMBER ]</div>
+    <div class="phase-tag">PHASE III // UNASSIGNED</div>
+  </div>
+
+  <!-- HALAMAN 4 (KOSONG) -->
+  <div class="stage" id="page-4">
+    <div class="empty-slot">[ 04 // EMPTY CHAMBER ]</div>
+    <div class="phase-tag">PHASE IV // UNASSIGNED</div>
+  </div>
+
+  <!-- HALAMAN 5 (KOSONG) -->
+  <div class="stage" id="page-5">
+    <div class="empty-slot">[ 05 // EMPTY CHAMBER ]</div>
+    <div class="phase-tag">PHASE V // UNASSIGNED</div>
+  </div>
+
+  <!-- KONTROL ARAH -->
+  <div class="nav-pad">
+    <div></div>
+    <button class="nav-btn" id="btn-forward" title="Forward (Maju)">▲</button>
+    <div></div>
+    <button class="nav-btn" id="btn-left" title="Left (Kiri)">◀</button>
+    <div class="nav-center" id="pos-indicator">1/5</div>
+    <button class="nav-btn" id="btn-right" title="Right (Kanan)">▶</button>
+    <div></div>
+    <button class="nav-btn" id="btn-back" title="Back (Mundur)">▼</button>
+    <div></div>
+  </div>
 
   <script>
-    console.log("%cSTOP.", "color: red; font-size: 30px; font-weight: bold;");
-    console.log("Only those who inspect the scales will find the next path. Decode: 49 4d 41 47 4f");
+    let currentPage = 1;
+    const totalPages = 5;
+
+    const btnForward = document.getElementById('btn-forward');
+    const btnBack = document.getElementById('btn-back');
+    const btnLeft = document.getElementById('btn-left');
+    const btnRight = document.getElementById('btn-right');
+
+    function goToPage(page) {
+      if (page < 1 || page > totalPages) return;
+      document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      currentPage = page;
+
+      document.getElementById('sector-num').textContent = String(page).padStart(2, '0');
+      document.getElementById('pos-indicator').textContent = page + '/' + totalPages;
+
+      btnForward.disabled = (page === totalPages);
+      btnRight.disabled = (page === totalPages);
+      btnBack.disabled = (page === 1);
+      btnLeft.disabled = (page === 1);
+    }
+
+    // Maju (Atas / Kanan)
+    btnForward.addEventListener('click', () => goToPage(currentPage + 1));
+    btnRight.addEventListener('click', () => goToPage(currentPage + 1));
+
+    // Mundur (Bawah / Kiri)
+    btnBack.addEventListener('click', () => goToPage(currentPage - 1));
+    btnLeft.addEventListener('click', () => goToPage(currentPage - 1));
+
+    // Dukungan tombol panah keyboard
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') goToPage(currentPage + 1);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') goToPage(currentPage - 1);
+    });
+
+    goToPage(1);
   </script>
 </body>
 </html>
