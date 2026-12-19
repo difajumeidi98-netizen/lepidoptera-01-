@@ -22,6 +22,10 @@
       margin: 0;
       padding: 25px 20px;
       text-align: center;
+      transition: background-color 0.25s ease;
+    }
+    body.error-flash {
+      background-color: #240707;
     }
     .header {
       font-size: 11px;
@@ -50,7 +54,7 @@
       fill: #e0e0e0;
       margin-bottom: 25px;
       cursor: pointer;
-      transition: transform 0.3s ease, filter 0.3s ease;
+      transition: transform 0.3s ease;
       filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.15));
     }
     svg.butterfly:active {
@@ -59,22 +63,56 @@
     p {
       line-height: 1.7;
       letter-spacing: 1px;
-      font-size: 14px;
+      font-size: 13px;
       margin: 0;
+    }
+    .riddle-box {
+      font-size: 12px;
+      color: #a3a3a3;
+      line-height: 1.65;
+      margin-bottom: 20px;
+      border-left: 1px solid #333;
+      padding-left: 12px;
+      text-align: left;
+    }
+    /* Grid 16 Jebakan untuk Halaman 2 */
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 310px;
+      margin-bottom: 18px;
+    }
+    .scale-cell {
+      background: #0a0a0a;
+      border: 1px solid #222;
+      color: #888;
+      padding: 14px 4px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .scale-cell:active {
+      transform: scale(0.95);
+    }
+    .scale-cell.locked {
+      border-color: #d4d4d4;
+      color: #fff;
+      background: #171717;
+    }
+    .status-line {
+      font-size: 11px;
+      color: #555;
+      letter-spacing: 2px;
+      height: 16px;
     }
     .clue-hint {
       margin-top: 18px;
       font-size: 12px;
       color: #777;
       font-style: italic;
-    }
-    .secret-trigger {
-      cursor: pointer;
-      border-bottom: 1px dotted #444;
-      padding: 2px 4px;
-    }
-    .secret-trigger:active {
-      color: #fff;
     }
     .empty-slot {
       border: 1px dashed #2a2a2a;
@@ -95,7 +133,7 @@
 
   <div class="header">SECTOR <span id="sector-num">01</span> // 05</div>
 
-  <!-- HALAMAN 1: KLIK KUPU-KUPU UNTUK MAJU -->
+  <!-- HALAMAN 1: TETAP (KLIK KUPU-KUPU) -->
   <div class="stage active" id="page-1">
     <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100" xmlns="http://w3.org">
       <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e0e0e0" stroke-width="1.5" fill="none"/>
@@ -114,25 +152,25 @@
     <div class="clue-hint">Touch the chrysalis to awaken.</div>
   </div>
 
-  <!-- HALAMAN 2: TEKA-TEKI SIMPEL (TEMUKAN KATA KUNCI YANG BISA DIKLIK) -->
+  <!-- HALAMAN 2: TEKA-TEKI SULIT (16 JEBAKAN & 4 URUTAN SANDI) -->
   <div class="stage" id="page-2">
-    <p>
-      Four stages define our existence:<br><br>
-      I. Egg<br>
-      II. Larva<br>
-      III. Pupa<br>
-      IV. <span class="secret-trigger" id="trigger-2">Imago</span><br><br>
-      Only the final form can fly forward.
-    </p>
-    <div class="clue-hint">Select what comes last.</div>
+    <div class="riddle-box">
+      I. Begin with the prime key that summoned you.<br>
+      II. Count the membranes that carry the scales.<br>
+      III. Count the limbs that anchor the imago.<br>
+      IV. End with the reflection of your beginning.
+    </div>
+
+    <div class="scale-grid" id="grid-p2"></div>
+    <div class="status-line" id="status-p2">SEQUENCE: 0 / 4</div>
   </div>
 
-  <!-- HALAMAN 3: KOSONG (TAP KOTAK UNTUK LANJUT TES) -->
+  <!-- HALAMAN 3: KOSONG -->
   <div class="stage" id="page-3">
     <div class="empty-slot" id="trigger-3">[ 03 // EMPTY CHAMBER ]</div>
   </div>
 
-  <!-- HALAMAN 4: KOSONG (TAP KOTAK UNTUK LANJUT TES) -->
+  <!-- HALAMAN 4: KOSONG -->
   <div class="stage" id="page-4">
     <div class="empty-slot" id="trigger-4">[ 04 // EMPTY CHAMBER ]</div>
   </div>
@@ -142,19 +180,19 @@
     <div class="empty-slot">[ 05 // END OF CURRENT PATH ]</div>
   </div>
 
-  <div class="phase-tag" id="phase-label">PHASE I // ONE-WAY</div>
+  <div class="phase-tag" id="phase-label">PHASE I // AWAKENING</div>
 
   <script>
     let currentPage = 1;
     const labels = [
       "PHASE I // AWAKENING",
-      "PHASE II // METAMORPHOSIS",
+      "PHASE II // THE SCALE CIPHER",
       "PHASE III // UNASSIGNED",
       "PHASE IV // UNASSIGNED",
       "PHASE V // TERMINUS"
     ];
 
-    // Kunci tombol Back browser agar tidak bisa kembali ke halaman sebelumnya
+    // Kunci tombol Back browser (One-way)
     history.pushState(null, null, location.href);
     window.onpopstate = function () {
       history.go(1);
@@ -171,9 +209,54 @@
       history.pushState(null, null, location.href);
     }
 
-    // Pemicu setiap halaman (hanya maju)
+    // Halaman 1 Trigger
     document.getElementById('trigger-1').addEventListener('click', () => advanceTo(2));
-    document.getElementById('trigger-2').addEventListener('click', () => advanceTo(3));
+
+    // Halaman 2 Logika Teka-teki Sulit
+    const decoys = [
+      "02", "04", "06", "08",
+      "12", "16", "3301", "4019",
+      "4099", "4909", "9049", "9904",
+      "108", "773", "00", "01"
+    ];
+    const targetSequence = ["4099", "04", "06", "9904"];
+    let userStep = 0;
+
+    const gridP2 = document.getElementById('grid-p2');
+    const statusP2 = document.getElementById('status-p2');
+
+    decoys.forEach(val => {
+      const cell = document.createElement('div');
+      cell.className = 'scale-cell';
+      cell.textContent = val;
+      cell.addEventListener('click', () => {
+        if (cell.classList.contains('locked')) return;
+
+        if (val === targetSequence[userStep]) {
+          cell.classList.add('locked');
+          userStep++;
+          statusP2.textContent = `SEQUENCE: ${userStep} / 4`;
+
+          if (userStep === targetSequence.length) {
+            statusP2.textContent = "KEY ACCEPTED";
+            setTimeout(() => advanceTo(3), 650);
+          }
+        } else {
+          // Salah ketuk -> Reset semua progres Halaman 2
+          userStep = 0;
+          document.querySelectorAll('.scale-cell').forEach(c => c.classList.remove('locked'));
+          statusP2.textContent = "SEQUENCE BROKEN // RESET";
+          document.body.classList.add('error-flash');
+          setTimeout(() => {
+            document.body.classList.remove('error-flash');
+            statusP2.textContent = "SEQUENCE: 0 / 4";
+          }, 450);
+        }
+      });
+      gridP2.appendChild(cell);
+    });
+
+    // Halaman 3 & 4 Sementara (Kosong)
     document.getElementById('trigger-3').addEventListener('click', () => advanceTo(4));
     document.getElementById('trigger-4').addEventListener('click', () => advanceTo(5));
   </script>
