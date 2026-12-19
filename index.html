@@ -84,7 +84,7 @@
       border: 1px solid #222;
       background: #0a0a0a;
     }
-    .scale-grid {
+    .scale-grid, .sym-grid, .rune-grid, .abyss-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
@@ -100,23 +100,7 @@
       max-width: 320px;
       margin-bottom: 16px;
     }
-    .sym-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      width: 100%;
-      max-width: 310px;
-      margin-bottom: 16px;
-    }
-    .rune-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      width: 100%;
-      max-width: 310px;
-      margin-bottom: 16px;
-    }
-    .scale-cell, .letter-cell, .sym-cell, .rune-cell {
+    .scale-cell, .letter-cell, .sym-cell, .rune-cell, .abyss-cell {
       background: #0a0a0a;
       border: 1px solid #222;
       color: #888;
@@ -130,10 +114,14 @@
       font-size: 18px;
       padding: 14px 4px;
     }
-    .scale-cell:active, .letter-cell:active, .sym-cell:active, .rune-cell:active {
+    .abyss-cell {
+      font-size: 12px;
+      padding: 14px 4px;
+    }
+    .scale-cell:active, .letter-cell:active, .sym-cell:active, .rune-cell:active, .abyss-cell:active {
       transform: scale(0.95);
     }
-    .scale-cell.locked, .letter-cell.locked, .sym-cell.locked, .rune-cell.locked {
+    .scale-cell.locked, .letter-cell.locked, .sym-cell.locked, .rune-cell.locked, .abyss-cell.locked {
       border-color: #d4d4d4;
       color: #fff;
       background: #171717;
@@ -174,7 +162,7 @@
 </head>
 <body>
 
-  <div class="header">SECTOR <span id="sector-num">01</span> // 05</div>
+  <div class="header">SECTOR <span id="sector-num">01</span> // 06</div>
 
   <!-- STAGE 1 -->
   <div class="stage active" id="page-1">
@@ -247,6 +235,22 @@
 
     <div class="rune-grid" id="grid-p5"></div>
     <div class="status-line" id="status-p5">SEAL: 0 / 4</div>
+  </div>
+
+  <!-- STAGE 6 -->
+  <div class="stage" id="page-6">
+    <div class="riddle-box">
+      NOCTURNE REMAINDER // NO PLAINTEXT<br>
+      [1] (4099 mod 17) &rarr; node index<br>
+      [2] ROT13(last glyph of MORPH)<br>
+      [3] 11th prime mod 16<br>
+      [4] digit_sum(4099) mod 16
+    </div>
+
+    <div class="cipher-coords">0x02 &nbsp; 0x0A &nbsp; 0x0E &nbsp; 0x06</div>
+
+    <div class="abyss-grid" id="grid-p6"></div>
+    <div class="status-line" id="status-p6">ABYSS: 0 / 4</div>
     <div class="terminus-seal" id="terminus-box" style="margin-top: 14px; display: none;">
       LEPIDOPTERA-01 // 4099<br>
       WINGS UNFOLDED.<br>
@@ -263,7 +267,8 @@
       "PHASE II // THE SCALE CIPHER",
       "PHASE III // LIBER LEPIDOPTERA",
       "PHASE IV // BILATERAL SYMMETRY",
-      "PHASE V // TERMINUS"
+      "PHASE V // TERMINUS",
+      "PHASE VI // NOCTURNE"
     ];
 
     history.pushState(null, null, location.href);
@@ -272,7 +277,7 @@
     };
 
     function advanceTo(nextPage) {
-      if (nextPage <= currentPage || nextPage > 5) return;
+      if (nextPage <= currentPage || nextPage > 6) return;
       document.getElementById('page-' + currentPage).classList.remove('active');
       document.getElementById('page-' + nextPage).classList.add('active');
       currentPage = nextPage;
@@ -403,20 +408,18 @@
       gridP4.appendChild(cell);
     });
 
-    // STAGE 5
+    // STAGE 5 (duplicate 9 rune added so 4099 can be locked without reset)
     const runesP5 = [
       "\u16B2", "\u16DF", "\u16C9", "\u16CA",
       "\u16A0", "\u16B1", "\u16C1", "\u16D2",
-      "\u16D6", "\u16DA", "\u16DE", "\u16E6",
+      "\u16D6", "\u16DA", "\u16DE", "\u16C9",
       "\u16A6", "\u16B9", "\u16C7", "\u16DC"
     ];
     const targetP5 = ["\u16B2", "\u16DF", "\u16C9", "\u16C9"];
     let stepP5 = 0;
-    let sealedP5 = false;
 
     const gridP5 = document.getElementById('grid-p5');
     const statusP5 = document.getElementById('status-p5');
-    const terminusBox = document.getElementById('terminus-box');
 
     runesP5.forEach((rune, idx) => {
       const cell = document.createElement('div');
@@ -424,17 +427,14 @@
       cell.textContent = rune;
       cell.dataset.idx = idx;
       cell.addEventListener('click', () => {
-        if (sealedP5) return;
-        const expected = targetP5[stepP5];
-        if (rune === expected && !cell.classList.contains('locked')) {
+        if (cell.classList.contains('locked')) return;
+        if (rune === targetP5[stepP5]) {
           cell.classList.add('locked');
           stepP5++;
           statusP5.textContent = `SEAL: ${stepP5} / 4`;
           if (stepP5 === targetP5.length) {
-            sealedP5 = true;
             statusP5.textContent = "TERMINUS SEALED";
-            terminusBox.style.display = "block";
-            terminusBox.classList.add("sealed");
+            setTimeout(() => advanceTo(6), 650);
           }
         } else {
           stepP5 = 0;
@@ -443,6 +443,46 @@
         }
       });
       gridP5.appendChild(cell);
+    });
+
+    // STAGE 6 (4099 % 17 = 2, ROT13(H) = U -> index 10, prime[11] = 31 % 16 = 15, sum(4099) = 22 % 16 = 6)
+    const nodesP6 = [
+      "00", "01", "02", "03",
+      "04", "05", "06", "07",
+      "08", "09", "0A", "0B",
+      "0C", "0D", "0E", "0F"
+    ];
+    const targetP6 = ["02", "0A", "0F", "06"];
+    let stepP6 = 0;
+    let sealedP6 = false;
+
+    const gridP6 = document.getElementById('grid-p6');
+    const statusP6 = document.getElementById('status-p6');
+    const terminusBox = document.getElementById('terminus-box');
+
+    nodesP6.forEach(val => {
+      const cell = document.createElement('div');
+      cell.className = 'abyss-cell';
+      cell.textContent = val;
+      cell.addEventListener('click', () => {
+        if (sealedP6 || cell.classList.contains('locked')) return;
+        if (val === targetP6[stepP6]) {
+          cell.classList.add('locked');
+          stepP6++;
+          statusP6.textContent = `ABYSS: ${stepP6} / 4`;
+          if (stepP6 === targetP6.length) {
+            sealedP6 = true;
+            statusP6.textContent = "NOCTURNE LOCKED";
+            terminusBox.style.display = "block";
+            terminusBox.classList.add("sealed");
+          }
+        } else {
+          stepP6 = 0;
+          gridP6.querySelectorAll('.abyss-cell').forEach(c => c.classList.remove('locked'));
+          triggerError(statusP6, "ABYSS: 0 / 4");
+        }
+      });
+      gridP6.appendChild(cell);
     });
   </script>
 </body>
