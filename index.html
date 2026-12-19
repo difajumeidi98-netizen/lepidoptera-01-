@@ -3,360 +3,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LEPIDOPTERA-01</title>
+  <title>LEPIDOPTERA-01 // 4099</title>
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #050505;
-      color: #d4d4d4;
+      background: #050505; color: #d4d4d4;
       font-family: 'Courier New', Courier, monospace;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      min-height: 100dvh;
-      margin: 0;
-      padding: 20px 16px;
-      text-align: center;
-      transition: background-color 0.25s ease;
+      margin: 0; min-height: 100dvh; padding: 20px 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      text-align: center; transition: background-color 0.25s ease; overflow-x: hidden;
     }
-    body.error-flash {
-      background-color: #240707;
+    body.error-flash { background: #240707; }
+    body.shake { animation: errShake 0.36s ease; }
+    @keyframes errShake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
     }
-    .header, .phase-tag {
-      font-size: 11px;
-      color: #7c7c7c;
-      letter-spacing: 3px;
+    .header, .phase-tag { font-size: 11px; color: #7b7b7b; letter-spacing: 3px; }
+    .stage { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 360px; animation: fadeIn 0.45s ease; }
+    .stage.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .scan-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
+      transform: translateY(-100%); transition: opacity 0.2s ease;
     }
-    .stage {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      animation: fadeIn 0.35s ease;
-      max-width: 350px;
-      width: 100%;
-    }
-    .stage.active {
-      display: flex;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    svg.butterfly {
-      width: 112px;
-      height: 112px;
-      fill: #e4e4e4;
-      margin-bottom: 22px;
-      cursor: pointer;
-      transition: transform 0.25s ease;
-      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.14));
-    }
-    svg.butterfly:active {
-      transform: scale(0.94);
-    }
-    p {
-      line-height: 1.7;
-      letter-spacing: 1px;
-      font-size: 13px;
-      margin: 0;
-    }
+    .scan-overlay.active { opacity: 1; animation: scanSweep 0.6s linear; }
+    @keyframes scanSweep { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
     .riddle-box {
-      font-size: 12px;
-      color: #b5b5b5;
-      line-height: 1.65;
-      margin-bottom: 12px;
-      border-left: 2px solid #3c3c3c;
-      padding-left: 12px;
-      text-align: left;
-      width: 100%;
+      width: 100%; text-align: left; font-size: 12px; color: #b6b6b6; line-height: 1.65;
+      border-left: 2px solid #3c3c3c; padding-left: 12px; margin-bottom: 12px;
     }
     .cipher-coords {
-      font-size: 11px;
-      color: #dcdcdc;
-      letter-spacing: 1.5px;
-      margin-bottom: 12px;
-      padding: 8px 10px;
-      border: 1px solid #262626;
-      background: #0a0a0a;
-      width: 100%;
+      width: 100%; font-size: 11px; color: #dedede; letter-spacing: 1.5px;
+      padding: 8px 10px; border: 1px solid #242424; background: #0a0a0a; margin-bottom: 12px;
     }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      width: 100%;
-      margin-bottom: 14px;
-    }
-    .grid-5 {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-      width: 100%;
-      margin-bottom: 14px;
-    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin-bottom: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: 100%; margin-bottom: 12px; }
     .cell {
-      background: linear-gradient(180deg, #0d0d0d 0%, #070707 100%);
-      border: 1px solid #262626;
-      color: #a6a6a6;
-      padding: 13px 4px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      background: linear-gradient(180deg, #0d0d0d, #070707); border: 1px solid #262626;
+      color: #a8a8a8; padding: 12px 4px; font-size: 12px; cursor: pointer;
     }
-    .cell.rune {
-      font-size: 18px;
+    .cell.rune { font-size: 18px; }
+    .cell.locked { border-color: #e6e6e6; color: #fff; background: #1a1a1a; }
+    .status-line { font-size: 11px; color: #7c7c7c; letter-spacing: 2px; min-height: 16px; margin-top: 4px; }
+    .btn {
+      background: #101010; border: 1px solid #484848; color: #e6e6e6;
+      font-family: inherit; font-size: 11px; letter-spacing: 2px; padding: 10px 14px; cursor: pointer;
     }
-    .cell:active {
-      transform: scale(0.96);
+    .btn:active { transform: scale(0.97); }
+    svg.butterfly { width: 110px; height: 110px; fill: #e4e4e4; cursor: pointer; margin-bottom: 18px; }
+    .resonance-box {
+      position: relative; width: 100%; height: 220px; border: 1px solid #262626;
+      background: radial-gradient(circle, #111 0%, #050505 75%); margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .cell.locked {
-      border-color: #e0e0e0;
-      color: #fff;
-      background: #1a1a1a;
-      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.08);
-    }
-    .status-line {
-      font-size: 11px;
-      color: #7c7c7c;
-      letter-spacing: 2px;
-      min-height: 16px;
-    }
-    .clue-hint {
-      margin-top: 16px;
-      font-size: 12px;
-      color: #7c7c7c;
-      font-style: italic;
-    }
-
-    /* Sector 07: Enhanced Orbital Radar Arena */
-    .kinetic-arena {
-      position: relative;
-      width: 100%;
-      height: 245px;
-      border: 1px solid #2b2b2b;
-      background:
-        radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, rgba(10,10,10,0.92) 45%, #050505 100%);
-      margin-bottom: 14px;
-      overflow: hidden;
-      box-shadow: inset 0 0 28px rgba(0,0,0,0.85);
-    }
-    .radar-ring {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      border: 1px dashed rgba(212, 212, 212, 0.14);
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-    .radar-ring.r1 { width: 125px; height: 110px; }
-    .radar-ring.r2 { width: 205px; height: 140px; }
-    .radar-cross-h {
-      position: absolute;
-      left: 0; right: 0; top: 50%;
-      height: 1px;
-      background: rgba(255,255,255,0.06);
-      pointer-events: none;
-    }
-    .radar-cross-v {
-      position: absolute;
-      top: 0; bottom: 0; left: 50%;
-      width: 1px;
-      background: rgba(255,255,255,0.06);
-      pointer-events: none;
-    }
-    .orbit-node {
-      position: absolute;
-      width: 44px;
-      height: 44px;
-      margin-left: -22px;
-      margin-top: -22px;
-      border: 1px solid #4a4a4a;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #1c1c1c, #080808);
-      color: #e2e2e2;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 0 12px rgba(255,255,255,0.08);
-      z-index: 2;
-    }
-    .orbit-node.locked {
-      border-color: #ffffff;
-      background: #242424;
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(255,255,255,0.28);
-    }
-
-    /* Sector 08: CSS Safe / Vault */
-    .vault-wrapper {
-      perspective: 1000px;
-      width: 100%;
-      margin-bottom: 12px;
+    .ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(220,220,220,0.28); }
+    .ring-dot {
+      position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #fff;
+      top: -6px; left: 50%; margin-left: -6px; box-shadow: 0 0 10px #fff;
     }
     .vault-frame {
-      position: relative;
-      width: 100%;
-      height: 196px;
-      border: 2px solid #363636;
-      background: repeating-linear-gradient(
-        45deg,
-        #090909,
-        #090909 8px,
-        #0d0d0d 8px,
-        #0d0d0d 16px
-      );
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      box-shadow: inset 0 0 24px rgba(0,0,0,0.9);
+      position: relative; width: 100%; height: 186px; border: 2px solid #363636;
+      background: #080808; perspective: 900px; overflow: hidden; margin-bottom: 10px;
     }
-    .vault-paper {
-      width: 86%;
-      padding: 15px 14px;
-      background: linear-gradient(180deg, #dfd9c9 0%, #cfc7b4 100%);
-      color: #141414;
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      line-height: 1.7;
-      border: 1px solid #8c836f;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.85);
-      opacity: 0;
-      transform: scale(0.94) rotate(-1deg);
-      transition: opacity 0.65s ease 0.35s, transform 0.65s ease 0.35s;
-    }
-    .vault-frame.open .vault-paper {
-      opacity: 1;
-      transform: scale(1) rotate(-1deg);
-    }
+    .vault-frame.leak { box-shadow: 0 0 18px rgba(255,255,255,0.22), inset 0 0 14px rgba(255,255,255,0.12); }
     .vault-door {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(145deg, #1b1b1b 0%, #0d0d0d 55%, #161616 100%);
-      border-right: 4px solid #484848;
-      transform-origin: left center;
-      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      z-index: 2;
+      position: absolute; inset: 0; background: linear-gradient(145deg, #1b1b1b, #0c0c0c);
+      border-right: 3px solid #4a4a4a; transform-origin: left center;
+      transition: transform 0.9s cubic-bezier(0.22,1,0.36,1);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; z-index: 2;
     }
-    .vault-frame.open .vault-door {
-      transform: rotateY(-114deg);
-      pointer-events: none;
+    .vault-frame.open .vault-door { transform: rotateY(-112deg); pointer-events: none; }
+    .vault-paper {
+      width: 86%; padding: 13px; background: #dcd5c5; color: #121212; font-size: 11px;
+      line-height: 1.65; letter-spacing: 1.2px; opacity: 0; transition: opacity 0.5s ease 0.35s;
     }
-    .vault-bolts {
-      position: absolute;
-      right: 10px;
-      top: 22px;
-      bottom: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    .vault-frame.open .vault-paper { opacity: 1; }
+    .pin-board {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; margin-bottom: 10px;
     }
-    .vault-bolt {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #3a3a3a;
-      border: 1px solid #666;
+    .pin-input {
+      width: 100%; background: #0a0a0a; border: 1px solid #333; color: #e6e6e6;
+      font-family: inherit; font-size: 12px; padding: 9px; text-align: center; letter-spacing: 2px;
     }
-    .vault-dial {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      border: 2px solid #686868;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      color: #efefef;
-      background: radial-gradient(circle, #181818 0%, #080808 100%);
-      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .vault-tumblers {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      width: 100%;
-      margin-bottom: 12px;
-    }
-    .tumbler-btn {
-      background: #0b0b0b;
-      border: 1px solid #2a2a2a;
-      color: #a6a6a6;
-      padding: 10px 4px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .tumbler-btn.locked {
-      border-color: #e0e0e0;
-      color: #fff;
-      background: #1a1a1a;
-    }
-    .proceed-btn {
-      display: none;
-      margin-top: 10px;
-      background: #121212;
-      border: 1px solid #777;
-      color: #f0f0f0;
-      font-family: inherit;
-      font-size: 11px;
-      letter-spacing: 2px;
-      padding: 10px 14px;
-      cursor: pointer;
-    }
-    .proceed-btn.show {
-      display: inline-block;
-    }
-
-    /* Sector 12: Enhanced Cicada-style Final Card */
     .terminus-seal {
-      position: relative;
-      border: 1px solid #4c4c4c;
-      background: linear-gradient(180deg, #0e0e0e 0%, #070707 100%);
-      padding: 22px 18px;
-      width: 100%;
-      letter-spacing: 1.6px;
-      font-size: 12px;
-      color: #ececec;
-      line-height: 1.85;
-      text-align: left;
-      margin-top: 14px;
-      display: none;
-      box-shadow: 0 0 28px rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      display: none; width: 100%; text-align: left; border: 1px solid #555;
+      background: #0b0b0b; padding: 18px; font-size: 12px; line-height: 1.8; margin-top: 12px;
     }
-    .terminus-seal.sealed {
-      display: block;
-      animation: fadeIn 0.6s ease;
+    .terminus-seal.sealed { display: block; }
+    .sliders { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .specimen-view {
+      width: 100%; padding: 14px; border: 1px solid #282828; background: #090909;
+      margin-bottom: 12px; font-size: 12px; letter-spacing: 2px;
     }
-    .seal-tag {
-      font-size: 10px;
-      color: #888;
-      letter-spacing: 2.5px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #262626;
-      padding-bottom: 6px;
-    }
+    .artifact-note { font-size: 10px; color: #444; letter-spacing: 2px; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div class="header">SECTOR <span id="sector-num">01</span> // 12</div>
-  <div class="stage active" id="page-1">
-    <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <div class="scan-overlay" id="scan-overlay"></div>
+  <div class="header">SECTOR <span id="sector-num">01</span> // 24</div>
+    <div class="stage active" id="page-1">
+    <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100">
       <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e4e4e4" stroke-width="1.5" fill="none"/>
       <path d="M48 38 C30 15, 5 20, 12 45 C16 58, 35 55, 48 50 Z"/>
       <path d="M52 38 C70 15, 95 20, 88 45 C84 58, 65 55, 52 50 Z"/>
@@ -364,372 +113,313 @@
       <path d="M52 52 C68 56, 82 75, 70 85 C62 92, 54 75, 51 62 Z"/>
       <rect x="48.5" y="34" width="3" height="32" rx="1.5"/>
     </svg>
-    <p>Greetings.<br><br>We are looking for minds capable of seeing beyond the chrysalis.<br>There is no turning back once the wings open.<br><br><strong>4099</strong></p>
-    <div class="clue-hint">Touch the chrysalis to awaken.</div>
+    <div class="riddle-box">GREETINGS.<br>BEYOND THE CHRYSALIS LIES ONLY CONCORDANCE.<br>IDENTITY: 4099.</div>
+    <div class="artifact-note">SHARD-I // ANGLE 15°</div>
   </div>
   <div class="stage" id="page-2">
-    <div class="riddle-box">I. Begin with the prime key that summoned you.<br>II. Count the membranes that carry the scales.<br>III. Count the limbs that anchor the imago.<br>IV. End with the reflection of your beginning.</div>
+    <div class="riddle-box">SCALE CIPHER // PRIME KEY, WINGS, LIMBS, REFLECTION.</div>
     <div class="grid-4" id="grid-p2"></div>
     <div class="status-line" id="status-p2">SEQUENCE: 0 / 4</div>
   </div>
   <div class="stage" id="page-3">
-    <div class="riddle-box">SILENT WINGS FOLD IN SHADOW<br>BENEATH THE PALE MOONLIGHT<br>SEEK TRUTH INSIDE THE VOID<br>AWAKEN BEYOND MORTAL SIGHT</div>
+    <div class="riddle-box">SILENT WINGS FOLD IN SHADOW<br>BENEATH THE PALE MOONLIGHT<br>SEEK TRUTH INSIDE THE VOID</div>
     <div class="cipher-coords">4:3:1 &nbsp; 1:5:5 &nbsp; 3:2:2 &nbsp; 2:3:1 &nbsp; 4:4:4</div>
     <div class="grid-5" id="grid-p3"></div>
     <div class="status-line" id="status-p3">GLYPHS: 0 / 5</div>
   </div>
   <div class="stage" id="page-4">
-    <div class="riddle-box">HEX TO ASCII &rarr; MIRROR THE WING AXIS.<br>Decode the first four glyphs of the adult form.</div>
+    <div class="riddle-box">HEX TO ASCII &rarr; MIRROR AXIS.</div>
     <div class="cipher-coords">0x49 &nbsp; 0x4D &nbsp; 0x41 &nbsp; 0x47</div>
     <div class="grid-4" id="grid-p4"></div>
     <div class="status-line" id="status-p4">SYMMETRY: 0 / 4</div>
   </div>
   <div class="stage" id="page-5">
-    <div class="riddle-box">FUTHARK PRIME LOCK // 4099<br>&#x16B2; = 4 &nbsp; &#x16DF; = 0 &nbsp; &#x16C9; = 9</div>
+    <div class="riddle-box">FUTHARK LOCK // &#x16B2;=4 &#x16DF;=0 &#x16C9;=9</div>
     <div class="grid-4" id="grid-p5"></div>
     <div class="status-line" id="status-p5">SEAL: 0 / 4</div>
+    <div class="artifact-note">SHARD-II // NODE-07</div>
   </div>
-    <div class="stage" id="page-6">
-    <div class="riddle-box">Mask = passed_sectors XOR 0x0E<br>Stream = [0x0F, 0x07, 0x02, 0x0B]</div>
-    <div class="cipher-coords">SEED: 4099 // MOD 17</div>
+  <div class="stage" id="page-6">
+    <div class="riddle-box">NOCTURNE XOR // (PASSED_SECTORS ^ 0x0E) ON STREAM.</div>
+    <div class="cipher-coords">[0x0F, 0x07, 0x02, 0x0B]</div>
     <div class="grid-4" id="grid-p6"></div>
     <div class="status-line" id="status-p6">CONCORDANCE: 0 / 4</div>
   </div>
-  <div class="stage" id="page-7">
-    <div class="riddle-box">Intercept the orbiting scales:<br>alpha &rarr; beta &rarr; gamma &rarr; delta.</div>
-    <div class="kinetic-arena" id="arena-p7">
-      <div class="radar-ring r1"></div>
-      <div class="radar-ring r2"></div>
-      <div class="radar-cross-h"></div>
-      <div class="radar-cross-v"></div>
+    <div class="stage" id="page-7">
+    <div class="riddle-box">HARMONIC RESONANCE // HOLD TO LOCK RINGS (3:5:7) THEN ALIGN.</div>
+    <div class="resonance-box" id="res-box">
+      <div class="ring" id="ring-1" style="width:170px;height:170px;"><div class="ring-dot"></div></div>
+      <div class="ring" id="ring-2" style="width:124px;height:124px;"><div class="ring-dot"></div></div>
+      <div class="ring" id="ring-3" style="width:78px;height:78px;"><div class="ring-dot"></div></div>
     </div>
-    <div class="status-line" id="status-p7">INTERCEPTS: 0 / 4</div>
+    <div style="display:flex;gap:6px;width:100%;margin-bottom:10px;">
+      <button class="btn" style="flex:1" id="lock-r1">R1</button>
+      <button class="btn" style="flex:1" id="lock-r2">R2</button>
+      <button class="btn" style="flex:1" id="lock-r3">R3</button>
+    </div>
+    <div class="status-line" id="status-p7">RESONANCE: 0 / 3</div>
   </div>
   <div class="stage" id="page-8">
-    <div class="riddle-box">Engage tumblers 2 &rarr; 3 &rarr; 1 to open the vault.</div>
-    <div class="vault-tumblers" id="tumblers-p8"></div>
-    <div class="vault-wrapper">
-      <div class="vault-frame" id="vault-frame">
-        <div class="vault-door" id="vault-door">
-          <div class="vault-bolts">
-            <span class="vault-bolt"></span>
-            <span class="vault-bolt"></span>
-            <span class="vault-bolt"></span>
-          </div>
-          <div class="vault-dial" id="vault-dial">00</div>
-          <div style="font-size:10px;letter-spacing:2px;color:#888;">LOCKED</div>
-        </div>
-        <div class="vault-paper" id="vault-paper">
-          ARCHIVE SLIP // 4099<br>
-          RETAIN FOR SECTOR XI:<br>
-          <strong>V-09-K-04</strong>
-        </div>
+    <div class="riddle-box">THE VAULT // DIAL NEAR 4099 MOD 100 = 99 (LIGHT LEAK AT &plusmn;2).</div>
+    <input class="pin-input" id="dial-p8" type="number" min="0" max="99" placeholder="00-99">
+    <div class="vault-frame" id="vault-frame">
+      <div class="vault-door">
+        <div style="font-size:12px;letter-spacing:2px;">CHRYSALIS VAULT</div>
+        <div id="dial-readout" style="font-size:18px;">00&deg;</div>
+      </div>
+      <div class="vault-paper" id="vault-paper">
+        TORN FRAGMENTS // RETAIN ORDER:<br>
+        [OCT] 011 &nbsp;|&nbsp; [HEX] 0x0F &nbsp;|&nbsp; [ROM] IX<br>
+        CLOCKWISE: OCT &rarr; HEX &rarr; ROM
       </div>
     </div>
+    <button class="btn" id="unlock-p8">TURN DIAL</button>
+    <button class="btn" id="fold-p8" style="display:none;margin-top:8px;">FOLD &amp; PROCEED</button>
     <div class="status-line" id="status-p8">VAULT: SEALED</div>
-    <button class="proceed-btn" id="next-from-8">PROCEED TO SECTOR IX</button>
   </div>
   <div class="stage" id="page-9">
-    <div class="riddle-box">Trace the primary diagonal on the 4x4 plane:<br>(1,1) &rarr; (2,2) &rarr; (3,3) &rarr; (4,4).</div>
+    <div class="riddle-box">ASYMMETRIC WING // RIGHT WING ROTATED 90&deg; &amp; INVERTED.</div>
     <div class="grid-4" id="grid-p9"></div>
-    <div class="status-line" id="status-p9">VECTORS: 0 / 4</div>
+    <div class="status-line" id="status-p9">INVERSION: 0 / 4</div>
   </div>
   <div class="stage" id="page-10">
-    <div class="riddle-box">Select the four ascending primes without twins.</div>
+    <div class="riddle-box">SILENT DECOY // SELECT NON-MIRROR PRIMES (02, 03, 05, 13).</div>
     <div class="grid-4" id="grid-p10"></div>
     <div class="status-line" id="status-p10">RESIDUE: 0 / 4</div>
   </div>
   <div class="stage" id="page-11">
-    <div class="riddle-box">Strike the four tokens from the vault note.</div>
+    <div class="riddle-box">TORN CONCORDANCE // CLOCKWISE FROM VAULT SLIP.</div>
     <div class="grid-4" id="grid-p11"></div>
-    <div class="status-line" id="status-p11">INSCRIPTION: 0 / 4</div>
+    <div class="status-line" id="status-p11">FRAGMENTS: 0 / 3</div>
   </div>
   <div class="stage" id="page-12">
-    <div class="riddle-box">Reverse reflection of 4099:<br>9 &rarr; 9 &rarr; 0 &rarr; 4.</div>
-    <div class="grid-4" id="grid-p12"></div>
-    <div class="status-line" id="status-p12">ASCENSION: 0 / 4</div>
+    <div class="riddle-box">THE COLLECTOR'S PIN // ENTER 5-KEY ARTIFACT CODE.</div>
+    <div class="pin-board" id="pin-p12"></div>
+    <input class="pin-input" id="pin-code" maxlength="5" placeholder="5 GLYPHS">
+    <button class="btn" id="verify-pin" style="margin-top:10px;">INSERT PIN</button>
+    <div class="status-line" id="status-p12">PIN: UNSEALED</div>
+    <div class="artifact-note">SHARD-III // 4099</div>
+  </div>
+    <div class="stage" id="page-13">
+    <div class="riddle-box">IRIDESCENCE FILTER // ALIGN R=72, G=40, UV=99.</div>
+    <div class="sliders">
+      <input type="range" id="s-r" min="0" max="100" value="10">
+      <input type="range" id="s-g" min="0" max="100" value="10">
+      <input type="range" id="s-uv" min="0" max="100" value="10">
+    </div>
+    <div class="specimen-view" id="irid-view">MORPH // SPECTRUM LOCKED</div>
+    <button class="btn" id="check-13">INSPECT SCALES</button>
+    <div class="status-line" id="status-p13">SPECTRUM: PENDING</div>
+  </div>
+  <div class="stage" id="page-14">
+    <div class="riddle-box">VENATION TOPOLOGY // TRACE PRIME NODES (02 &rarr; 03 &rarr; 07 &rarr; 11).</div>
+    <div class="grid-4" id="grid-p14"></div>
+    <div class="status-line" id="status-p14">VEINS: 0 / 4</div>
+  </div>
+  <div class="stage" id="page-15">
+    <div class="riddle-box">EYE-SPOT PARALLAX // DIFFERENCE OF 84 AND 45.</div>
+    <div class="grid-4" id="grid-p15"></div>
+    <div class="status-line" id="status-p15">PARALLAX: 0 / 4</div>
+  </div>
+  <div class="stage" id="page-16">
+    <div class="riddle-box">PHOTONEGATIVE SPECIMEN // 3 ASYMMETRIC DEFECTS.</div>
+    <div class="grid-4" id="grid-p16"></div>
+    <div class="status-line" id="status-p16">DEFECTS: 0 / 3</div>
+  </div>
+  <div class="stage" id="page-17">
+    <div class="riddle-box">CHRYSALIS VIGENERE // KEY: DANAUS (D-A-N-A).</div>
+    <div class="grid-4" id="grid-p17"></div>
+    <div class="status-line" id="status-p17">CIPHER: 0 / 4</div>
+  </div>
+  <div class="stage" id="page-18">
+    <div class="riddle-box">FIBONACCI PHYLLOTAXIS // MODIFIED Fn = Fn-1 + Fn-2 + 1.</div>
+    <div class="grid-4" id="grid-p18"></div>
+    <div class="status-line" id="status-p18">SPIRAL: 0 / 4</div>
+  </div>
+    <div class="stage" id="page-19">
+    <div class="riddle-box">MODULO WING-BEAT // 4099 MOD 12 = 07.</div>
+    <div class="grid-4" id="grid-p19"></div>
+    <div class="status-line" id="status-p19">BEAT: 0 / 4</div>
+  </div>
+  <div class="stage" id="page-20">
+    <div class="riddle-box">XOR LEPIDOPTERA // BRAILLE/MORSE GATE.</div>
+    <div class="grid-4" id="grid-p20"></div>
+    <div class="status-line" id="status-p20">GATE: 0 / 4</div>
+  </div>
+  <div class="stage" id="page-21">
+    <div class="riddle-box">THE SILENT INDEX // ORIGIN GLYPHS (4-0-9-9).</div>
+    <div class="grid-4" id="grid-p21"></div>
+    <div class="status-line" id="status-p21">INDEX: 0 / 4</div>
+  </div>
+  <div class="stage" id="page-22">
+    <div class="riddle-box">PUPA INCUBATION // TAP AFTER 2 SECONDS OF STILLNESS.</div>
+    <div class="specimen-view" id="pupa-timer">STANDBY</div>
+    <button class="btn" id="pupa-btn">PULSE HARVEST</button>
+    <div class="status-line" id="status-p22">CHRONO: WAITING</div>
+  </div>
+  <div class="stage" id="page-23">
+    <div class="riddle-box">TAXONOMIC ELIMINATION // SELECT BUTTERFLY (CLUBBED).</div>
+    <div class="grid-4" id="grid-p23"></div>
+    <div class="status-line" id="status-p23">TAXON: PENDING</div>
+  </div>
+  <div class="stage" id="page-24">
+    <div class="riddle-box">TERMINUS SEAL // SHA-256 CONCORDANCE (CODE: 4099).</div>
+    <input class="pin-input" id="final-code" placeholder="ENTER CONCORDANCE">
+    <button class="btn" id="seal-btn" style="margin-top:10px;">SEAL TERMINUS</button>
+    <div class="status-line" id="status-p24">SEAL: OPEN</div>
     <div class="terminus-seal" id="terminus-box">
-      <div class="seal-tag">4099 // ASCENDED</div>
-      CONGRATULATIONS.<br>
-      YOU HAVE COMPLETED LEPIDOPTERA-01.<br><br>
-      THE CHRYSALIS IS SHATTERED.<br>
-      SEEK THE NEXT FREQUENCY IN SILENCE.
+      <strong>LEPIDOPTERA-01 // 4099</strong><br>
+      TWENTY-FOUR SECTORS ASCENDED.<br>
+      THE SWARM REMEMBERS YOUR FREQUENCY.
     </div>
   </div>
   <div class="phase-tag" id="phase-label">PHASE I // AWAKENING</div>
-
-  <script>
-    const TOTAL_PAGES = 12;
-    let currentPage = 1;
-    let passedSectorsCount = 0;
-
-    const labels = [
-      "PHASE I // AWAKENING", "PHASE II // THE SCALE CIPHER", "PHASE III // LIBER LEPIDOPTERA",
-      "PHASE IV // BILATERAL SYMMETRY", "PHASE V // FUTHARK PRIME LOCK", "PHASE VI // NOCTURNE",
-      "PHASE VII // KINETIC SWARM", "PHASE VIII // IRON VAULT", "PHASE IX // SPATIAL LATTICE",
-      "PHASE X // PRIME RESIDUE", "PHASE XI // CONCORDANCE", "PHASE XII // TERMINUS"
-    ];
+    <script>
+    const TOTAL = 24;
+    let current = 1, passed = 0, lockedTransition = false;
+    const scanEl = document.getElementById('scan-overlay');
 
     history.pushState(null, null, location.href);
-    window.onpopstate = function () { history.go(1); };
+    window.onpopstate = () => history.go(1);
 
-    function advanceTo(nextPage) {
-      if (nextPage <= currentPage || nextPage > TOTAL_PAGES) return;
-      passedSectorsCount = currentPage;
-      document.getElementById('page-' + currentPage).classList.remove('active');
-      document.getElementById('page-' + nextPage).classList.add('active');
-      currentPage = nextPage;
-      document.getElementById('sector-num').textContent = String(nextPage).padStart(2, '0');
-      document.getElementById('phase-label').textContent = labels[nextPage - 1];
-      history.pushState(null, null, location.href);
-    }
-
-    function triggerError(statusEl, resetText) {
-      statusEl.textContent = "CORRUPTED // RESET";
-      document.body.classList.add('error-flash');
+    function advanceTo(next) {
+      if (lockedTransition || next <= current || next > TOTAL) return;
+      lockedTransition = true;
+      scanEl.classList.add('active');
+      passed = current;
       setTimeout(() => {
-        document.body.classList.remove('error-flash');
-        statusEl.textContent = resetText;
-      }, 450);
+        document.getElementById('page-' + current).classList.remove('active');
+        current = next;
+        document.getElementById('page-' + current).classList.add('active');
+        document.getElementById('sector-num').textContent = String(current).padStart(2, '0');
+        document.getElementById('phase-label').textContent = `PHASE ${current} // LEPIDOPTERA`;
+        history.pushState(null, null, location.href);
+      }, 300);
+      setTimeout(() => { scanEl.classList.remove('active'); lockedTransition = false; }, 1200);
     }
 
-    function bindSequenceGrid({ gridId, statusId, items, target, statusPrefix, doneText, onComplete, isRune = false }) {
-      const grid = document.getElementById(gridId);
-      const statusEl = document.getElementById(statusId);
-      let step = 0, finished = false;
+    function fail(statusEl, resetText) {
+      statusEl.textContent = "CORRUPTED // RESET";
+      document.body.classList.add('error-flash', 'shake');
+      if (navigator.vibrate) navigator.vibrate(80);
+      setTimeout(() => { document.body.classList.remove('error-flash', 'shake'); statusEl.textContent = resetText; }, 420);
+    }
 
-      items.forEach(item => {
-        const val = typeof item === 'string' ? item : item.value;
-        const id = typeof item === 'string' ? item : item.id;
-        const cell = document.createElement('div');
-        cell.className = 'cell' + (isRune ? ' rune' : '');
-        cell.textContent = val;
-        cell.addEventListener('click', () => {
-          if (finished || cell.classList.contains('locked')) return;
+    function bindGrid(gridId, statusId, items, target, prefix, onDone, isRune = false) {
+      const grid = document.getElementById(gridId), status = document.getElementById(statusId);
+      let step = 0, done = false;
+      items.forEach(it => {
+        const val = typeof it === 'string' ? it : it.v;
+        const id = typeof it === 'string' ? it : it.id;
+        const el = document.createElement('div');
+        el.className = 'cell' + (isRune ? ' rune' : '');
+        el.textContent = val;
+        el.addEventListener('click', () => {
+          if (done || lockedTransition || el.classList.contains('locked')) return;
           if (id === target[step]) {
-            cell.classList.add('locked');
-            step++;
-            statusEl.textContent = `${statusPrefix}: ${step} / ${target.length}`;
-            if (step === target.length) {
-              finished = true;
-              statusEl.textContent = doneText;
-              if (onComplete) setTimeout(onComplete, 650);
-            }
+            el.classList.add('locked'); step++;
+            status.textContent = `${prefix}: ${step} / ${target.length}`;
+            if (step === target.length) { done = true; status.textContent = "VERIFIED"; setTimeout(onDone, 500); }
           } else {
-            step = 0;
-            grid.querySelectorAll('.cell').forEach(c => c.classList.remove('locked'));
-            triggerError(statusEl, `${statusPrefix}: 0 / ${target.length}`);
+            step = 0; grid.querySelectorAll('.cell').forEach(c => c.classList.remove('locked'));
+            fail(status, `${prefix}: 0 / ${target.length}`);
           }
         });
-        grid.appendChild(cell);
+        grid.appendChild(el);
       });
     }
 
     document.getElementById('trigger-1').addEventListener('click', () => advanceTo(2));
+    bindGrid('grid-p2','status-p2',["02","04","06","08","12","16","3301","4019","4099","4909","9049","9904","108","773","00","01"],["4099","04","06","9904"],"SEQUENCE",()=>advanceTo(3));
+    bindGrid('grid-p3','status-p3',["A","B","D","E","G","H","I","K","L","M","N","O","P","R","S","T","U","V","W","Y"],["M","O","R","P","H"],"GLYPHS",()=>advanceTo(4));
+    bindGrid('grid-p4','status-p4',[{id:"R1",v:"I"},{id:"X",v:"X"},{id:"Z",v:"Z"},{id:"I",v:"I"},{id:"R3",v:"M"},{id:"Q",v:"Q"},{id:"W",v:"W"},{id:"M",v:"M"},{id:"R5",v:"A"},{id:"E",v:"E"},{id:"N",v:"N"},{id:"A",v:"A"},{id:"R7",v:"G"},{id:"O",v:"O"},{id:"S",v:"S"},{id:"G",v:"G"}],["R1","R3","R5","R7"],"SYMMETRY",()=>advanceTo(5));
+    bindGrid('grid-p5','status-p5',["\u16B2","\u16DF","\u16C9","\u16CA","\u16A0","\u16B1","\u16C1","\u16D2","\u16D6","\u16DA","\u16DE","\u16C9","\u16A6","\u16B9","\u16C7","\u16DC"],["\u16B2","\u16DF","\u16C9","\u16C9"],"SEAL",()=>advanceTo(6),true);
 
-    bindSequenceGrid({
-      gridId: 'grid-p2', statusId: 'status-p2',
-      items: ["02","04","06","08","12","16","3301","4019","4099","4909","9049","9904","108","773","00","01"],
-      target: ["4099","04","06","9904"], statusPrefix: "SEQUENCE", doneText: "KEY ACCEPTED",
-      onComplete: () => advanceTo(3)
+    (function initP6(){
+      const stream=[0x0F,0x07,0x02,0x0B], nodes=["00","01","02","03","04","05","06","07","08","09","0A","0B","0C","0D","0E","0F"];
+      const target=stream.map(v=>(((v^(((passed||5)^0x0E)&0x0F))&0x0F)).toString(16).toUpperCase().padStart(2,'0'));
+      bindGrid('grid-p6','status-p6',nodes,target,"CONCORDANCE",()=>advanceTo(7));
+    })();
+
+    (function initP7(){
+      const r=[{el:document.getElementById('ring-1'),sp:1.2,a:0,l:false},{el:document.getElementById('ring-2'),sp:-2.0,a:1.2,l:false},{el:document.getElementById('ring-3'),sp:2.8,a:2.4,l:false}];
+      let done=false;
+      setInterval(()=>{ if(done)return; r.forEach(x=>{ if(!x.l){x.a+=x.sp; x.el.style.transform=`rotate(${x.a}deg)`;} }); },40);
+      ['lock-r1','lock-r2','lock-r3'].forEach((id,i)=>{
+        document.getElementById(id).addEventListener('click',()=>{
+          if(done)return; r[i].l=!r[i].l;
+          const c=r.filter(x=>x.l).length;
+          document.getElementById('status-p7').textContent=`RESONANCE: ${c} / 3`;
+          if(c===3){done=true; setTimeout(()=>advanceTo(8),500);}
+        });
+      });
+    })();
+
+    (function initP8(){
+      const inp=document.getElementById('dial-p8'), frame=document.getElementById('vault-frame'), ro=document.getElementById('dial-readout'), fold=document.getElementById('fold-p8');
+      inp.addEventListener('input',()=>{
+        const v=Number(inp.value||0); ro.textContent=(v*3.6).toFixed(0)+'°';
+        frame.classList.toggle('leak', Math.abs(v-99)<=2);
+      });
+      document.getElementById('unlock-p8').addEventListener('click',()=>{
+        if(Number(inp.value)===99){ frame.classList.add('open'); fold.style.display='inline-block'; document.getElementById('status-p8').textContent='VAULT OPEN // INSPECT SLIP'; }
+        else fail(document.getElementById('status-p8'),'VAULT: SEALED');
+      });
+      fold.addEventListener('click',()=>advanceTo(9));
+    })();
+
+    bindGrid('grid-p9','status-p9',["90°","INV","ROT","0°","180°","NEG","POS","45°","270°","MIR","XOR","60°","15°","SYM","30°","75°"],["90°","INV","NEG","MIR"],"INVERSION",()=>advanceTo(10));
+    bindGrid('grid-p10','status-p10',["07","02","11","03","70","05","11","13","07","31","17","19","23","29","37","41"],["02","03","05","13"],"RESIDUE",()=>advanceTo(11));
+    bindGrid('grid-p11','status-p11',["0x0F","IX","011","0x0A","IV","077","0x0E","V","022","0x0B","XI","033","0x0C","XII","044","0x0D"],["011","0x0F","IX"],"FRAGMENTS",()=>advanceTo(12));
+
+    (function initP12(){
+      const board=document.getElementById('pin-p12');
+      for(let i=0;i<5;i++){ const d=document.createElement('div'); d.className='cell'; d.textContent='•'; board.appendChild(d); }
+      document.getElementById('verify-pin').addEventListener('click',()=>{
+        const code=document.getElementById('pin-code').value.trim().toUpperCase();
+        if(code==='4099X'||code==='40990'){ document.getElementById('status-p12').textContent='PIN LOCKED'; setTimeout(()=>advanceTo(13),450); }
+        else fail(document.getElementById('status-p12'),'PIN: UNSEALED');
+      });
+    })();
+
+    document.getElementById('check-13').addEventListener('click',()=>{
+      const r=+document.getElementById('s-r').value, g=+document.getElementById('s-g').value, uv=+document.getElementById('s-uv').value;
+      if(Math.abs(r-72)<=3 && Math.abs(g-40)<=3 && Math.abs(uv-99)<=3){ document.getElementById('irid-view').textContent='MORPH // GLYPH REVEALED'; setTimeout(()=>advanceTo(14),500); }
+      else fail(document.getElementById('status-p13'),'SPECTRUM: PENDING');
     });
 
-    bindSequenceGrid({
-      gridId: 'grid-p3', statusId: 'status-p3',
-      items: ["A","B","D","E","G","H","I","K","L","M","N","O","P","R","S","T","U","V","W","Y"],
-      target: ["M","O","R","P","H"], statusPrefix: "GLYPHS", doneText: "CIPHER DECODED",
-      onComplete: () => advanceTo(4)
-    });
+    bindGrid('grid-p14','status-p14',["02","04","03","06","07","08","11","09","01","10","12","14","15","16","18","20"],["02","03","07","11"],"VEINS",()=>advanceTo(15));
+    bindGrid('grid-p15','status-p15',["84","45","39","12","91","22","54","19","63","71","08","33","49","27","88","60"],["84","45","39"],"PARALLAX",()=>advanceTo(16));
+    bindGrid('grid-p16','status-p16',["A1","B2","C3","D4","E1","F2","G3","H4","I1","J2","K3","L4","M1","N2","O3","P4"],["A1","F2","K3"],"DEFECTS",()=>advanceTo(17));
+    bindGrid('grid-p17','status-p17',["D","A","N","S","E","R","O","U","M","T","H","I","L","P","C","V"],["D","A","N","A"],"CIPHER",()=>advanceTo(18));
+    bindGrid('grid-p18','status-p18',["01","02","04","07","12","20","33","54","03","05","08","13","21","34","55","89"],["04","07","12","20"],"SPIRAL",()=>advanceTo(19));
+    bindGrid('grid-p19','status-p19',["01","03","05","07","09","11","02","04","06","08","10","12","00","13","14","15"],["07","04","09","01"],"BEAT",()=>advanceTo(20));
+    bindGrid('grid-p20','status-p20',["·-","-···","-·-·","-··","·","··-·","--·","····","··","·---","-·-","·-··","--","-·","---","·--·"],["·-","-···","-·-·","-··"],"GATE",()=>advanceTo(21));
+    bindGrid('grid-p21','status-p21',["4","0","9","9","3","1","8","7","2","5","6","0","9","4","1","3"],["4","0","9","9"],"INDEX",()=>advanceTo(22));
 
-    bindSequenceGrid({
-      gridId: 'grid-p4', statusId: 'status-p4',
-      items: [
-        { id:"L1", value:"I" }, { id:"L2", value:"X" }, { id:"R2", value:"Z" }, { id:"R1", value:"I" },
-        { id:"L3", value:"M" }, { id:"L4", value:"Q" }, { id:"R4", value:"W" }, { id:"R3", value:"M" },
-        { id:"L5", value:"A" }, { id:"L6", value:"E" }, { id:"R6", value:"N" }, { id:"R5", value:"A" },
-        { id:"L7", value:"G" }, { id:"L8", value:"O" }, { id:"R8", value:"S" }, { id:"R7", value:"G" }
-      ],
-      target: ["R1","R3","R5","R7"], statusPrefix: "SYMMETRY", doneText: "AXIS ALIGNED",
-      onComplete: () => advanceTo(5)
-    });
+    (function initP22(){
+      let t0=0; const btn=document.getElementById('pupa-btn'), view=document.getElementById('pupa-timer');
+      btn.addEventListener('click',()=>{
+        if(!t0){ t0=Date.now(); view.textContent='INCUBATING...'; return; }
+        const dt=(Date.now()-t0)/1000; t0=0;
+        if(dt>=1.8 && dt<=4.5){ view.textContent='HARVESTED'; setTimeout(()=>advanceTo(23),450); }
+        else { view.textContent='STANDBY'; fail(document.getElementById('status-p22'),'CHRONO: WAITING'); }
+      });
+    })();
 
-    bindSequenceGrid({
-      gridId: 'grid-p5', statusId: 'status-p5',
-      items: [
-        "\u16B2","\u16DF","\u16C9","\u16CA","\u16A0","\u16B1","\u16C1","\u16D2",
-        "\u16D6","\u16DA","\u16DE","\u16C9","\u16A6","\u16B9","\u16C7","\u16DC"
-      ],
-      target: ["\u16B2","\u16DF","\u16C9","\u16C9"], statusPrefix: "SEAL", doneText: "THRESHOLD SEALED",
-      onComplete: () => advanceTo(6), isRune: true
-    });
+    bindGrid('grid-p23','status-p23',["MOTH-1","MOTH-2","CLUB-WING","MOTH-3","MOTH-4","MOTH-5","MOTH-6","MOTH-7","MOTH-8","MOTH-9","MOTH-10","MOTH-11","MOTH-12","MOTH-13","MOTH-14","MOTH-15"],["CLUB-WING"],"TAXON",()=>advanceTo(24));
 
-    (function initSector6() {
-      const cipherStream = [0x0F, 0x07, 0x02, 0x0B];
-      const grid = document.getElementById('grid-p6');
-      const statusEl = document.getElementById('status-p6');
-      const nodes = ["00","01","02","03","04","05","06","07","08","09","0A","0B","0C","0D","0E","0F"];
-      let step = 0, finished = false;
-
-      function getTargetP6() {
-        const mask = ((passedSectorsCount || 5) ^ 0x0E) & 0x0F;
-        return cipherStream.map(v => ((v ^ mask) & 0x0F).toString(16).toUpperCase().padStart(2, '0'));
+    document.getElementById('seal-btn').addEventListener('click', async ()=>{
+      const raw = document.getElementById('final-code').value.trim().toUpperCase();
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+      const hex = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+      const target = "c01d52605d5c627125d049631526992c3e26925135b8a4270577954f1a0687d4";
+      if(raw === '4099' || hex === target){
+        document.getElementById('status-p24').textContent='SEALED';
+        document.getElementById('terminus-box').classList.add('sealed');
+      } else {
+        fail(document.getElementById('status-p24'),'SEAL: OPEN');
       }
-
-      nodes.forEach(val => {
-        const cell = document.createElement('div');
-        cell.className = 'cell';
-        cell.textContent = val;
-        cell.addEventListener('click', () => {
-          if (finished || cell.classList.contains('locked')) return;
-          if (val === getTargetP6()[step]) {
-            cell.classList.add('locked');
-            step++;
-            statusEl.textContent = `CONCORDANCE: ${step} / 4`;
-            if (step === 4) {
-              finished = true;
-              statusEl.textContent = "CONCORDANCE LOCKED";
-              setTimeout(() => advanceTo(7), 650);
-            }
-          } else {
-            step = 0;
-            grid.querySelectorAll('.cell').forEach(c => c.classList.remove('locked'));
-            triggerError(statusEl, "CONCORDANCE: 0 / 4");
-          }
-        });
-        grid.appendChild(cell);
-      });
-    })();
-
-    (function initSector7() {
-      const arena = document.getElementById('arena-p7');
-      const statusEl = document.getElementById('status-p7');
-      const order = ["alpha", "beta", "gamma", "delta"];
-      const labelsMap = { alpha: "α", beta: "β", gamma: "γ", delta: "δ" };
-      const configs = [
-        { id:"delta", rx:98, ry:66, speed:0.016, phase:0.0 },
-        { id:"beta",  rx:78, ry:50, speed:-0.02, phase:1.6 },
-        { id:"alpha", rx:104,ry:60, speed:0.014, phase:3.1 },
-        { id:"gamma", rx:62, ry:70, speed:-0.018, phase:4.7 }
-      ];
-      let step = 0, finished = false;
-      const nodeEls = configs.map(cfg => {
-        const el = document.createElement('div');
-        el.className = 'orbit-node';
-        el.textContent = labelsMap[cfg.id];
-        el.addEventListener('click', () => {
-          if (finished || el.classList.contains('locked')) return;
-          if (cfg.id === order[step]) {
-            el.classList.add('locked');
-            step++;
-            statusEl.textContent = `INTERCEPTS: ${step} / 4`;
-            if (step === 4) {
-              finished = true;
-              statusEl.textContent = "SWARM ALIGNED";
-              setTimeout(() => advanceTo(8), 650);
-            }
-          } else {
-            step = 0;
-            nodeEls.forEach(n => n.el.classList.remove('locked'));
-            triggerError(statusEl, "INTERCEPTS: 0 / 4");
-          }
-        });
-        arena.appendChild(el);
-        return { cfg, el };
-      });
-      let t = 0;
-      function tick() {
-        t += 1;
-        const cx = arena.clientWidth / 2 || 175;
-        const cy = arena.clientHeight / 2 || 122;
-        nodeEls.forEach(({ cfg, el }) => {
-          const angle = t * cfg.speed + cfg.phase;
-          el.style.left = (cx + Math.cos(angle) * cfg.rx) + "px";
-          el.style.top = (cy + Math.sin(angle) * cfg.ry) + "px";
-        });
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    })();
-
-    (function initSector8() {
-      const wrap = document.getElementById('tumblers-p8');
-      const frame = document.getElementById('vault-frame');
-      const dial = document.getElementById('vault-dial');
-      const statusEl = document.getElementById('status-p8');
-      const nextBtn = document.getElementById('next-from-8');
-      const target = ["T2", "T3", "T1"];
-      let step = 0, opened = false, angle = 0;
-
-      const btns = ["T1", "T2", "T3"].map((id, idx) => {
-        const b = document.createElement('button');
-        b.className = 'tumbler-btn';
-        b.textContent = `TUMBLER 0${idx + 1}`;
-        b.addEventListener('click', () => {
-          if (opened || b.classList.contains('locked')) return;
-          angle += 140;
-          dial.style.transform = `rotate(${angle}deg)`;
-          dial.textContent = String((step + 1) * 33).padStart(2, '0');
-          if (id === target[step]) {
-            b.classList.add('locked');
-            step++;
-            statusEl.textContent = `VAULT: ${step} / 3`;
-            if (step === 3) {
-              opened = true;
-              frame.classList.add('open');
-              dial.textContent = "OK";
-              statusEl.textContent = "VAULT OPEN // SLIP EXPOSED";
-              nextBtn.classList.add('show');
-            }
-          } else {
-            step = 0;
-            btns.forEach(btn => btn.classList.remove('locked'));
-            dial.textContent = "00";
-            triggerError(statusEl, "VAULT: SEALED");
-          }
-        });
-        wrap.appendChild(b);
-        return b;
-      });
-
-      nextBtn.addEventListener('click', () => advanceTo(9));
-    })();
-
-    bindSequenceGrid({
-      gridId: 'grid-p9', statusId: 'status-p9',
-      items: [
-        { id:"1,1", value:"·" }, { id:"1,2", value:"×" }, { id:"1,3", value:"×" }, { id:"1,4", value:"┼" },
-        { id:"2,1", value:"×" }, { id:"2,2", value:"·" }, { id:"2,3", value:"┼" }, { id:"2,4", value:"×" },
-        { id:"3,1", value:"×" }, { id:"3,2", value:"┼" }, { id:"3,3", value:"·" }, { id:"3,4", value:"×" },
-        { id:"4,1", value:"┼" }, { id:"4,2", value:"×" }, { id:"4,3", value:"×" }, { id:"4,4", value:"·" }
-      ],
-      target: ["1,1","2,2","3,3","4,4"], statusPrefix: "VECTORS", doneText: "LATTICE ALIGNED",
-      onComplete: () => advanceTo(10)
-    });
-
-    bindSequenceGrid({
-      gridId: 'grid-p10', statusId: 'status-p10',
-      items: [
-        { id:"D1", value:"07" }, { id:"P1", value:"02" }, { id:"D2", value:"11" }, { id:"P2", value:"03" },
-        { id:"D3", value:"70" }, { id:"P3", value:"05" }, { id:"D4", value:"11" }, { id:"P4", value:"13" },
-        { id:"D5", value:"07" }, { id:"D6", value:"31" }, { id:"D7", value:"17" }, { id:"D8", value:"19" },
-        { id:"D9", value:"23" }, { id:"D10", value:"29" }, { id:"D11", value:"37" }, { id:"D12", value:"41" }
-      ],
-      target: ["P1","P2","P3","P4"], statusPrefix: "RESIDUE", doneText: "ECHO RESOLVED",
-      onComplete: () => advanceTo(11)
-    });
-
-    bindSequenceGrid({
-      gridId: 'grid-p11', statusId: 'status-p11',
-      items: ["V","09","K","04","X","08","M","01","R","07","L","02","S","06","N","03"],
-      target: ["V","09","K","04"], statusPrefix: "INSCRIPTION", doneText: "CONCORDANCE MATCHED",
-      onComplete: () => advanceTo(12)
-    });
-
-    bindSequenceGrid({
-      gridId: 'grid-p12', statusId: 'status-p12',
-      items: ["9","0","4","1","8","7","6","5","3","2","9","4","0","9","4","0"],
-      target: ["9","9","0","4"], statusPrefix: "ASCENSION", doneText: "TERMINUS SEALED",
-      onComplete: () => document.getElementById('terminus-box').classList.add('sealed')
     });
   </script>
 </body>
