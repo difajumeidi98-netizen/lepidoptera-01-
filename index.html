@@ -7,94 +7,97 @@
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      background: #050505; color: #d8d8d8;
+      background: #050505; color: #dcdcdc;
       font-family: 'Courier New', Courier, monospace;
       margin: 0; min-height: 100dvh; padding: 20px 16px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
       text-align: center; transition: background-color 0.25s ease; overflow-x: hidden;
     }
-    body.error-flash { background: #240707; }
-    body.shake { animation: errShake 0.34s ease; }
-    @keyframes errShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 75%{transform:translateX(3px)} }
-    .header, .phase-tag { font-size: 11px; color: #848484; letter-spacing: 3px; }
-    .sector-anim { display: inline-block; color: #fff; transition: transform 0.28s ease, opacity 0.28s ease; }
-    .sector-anim.pulse { transform: scale(1.18); opacity: 0.35; }
+    body.error-flash { background: #260707; }
+    body.shake { animation: errShake 0.35s ease; }
+    @keyframes errShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+    .header, .phase-tag { font-size: 11px; color: #888; letter-spacing: 3px; }
+    .sector-anim { display: inline-block; color: #fff; transition: transform 0.25s ease, opacity 0.25s ease; }
+    .sector-anim.pulse { transform: scale(1.22); opacity: 0.3; }
     .stage { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 360px; }
-    .stage.active { display: flex; animation: fadeIn 0.35s ease; }
-    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
-    .scan-overlay {
+    .stage.active { display: flex; animation: stageIn 0.35s ease; }
+    @keyframes stageIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        .scan-overlay {
       position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0;
-      background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
+      background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
       transform: translateY(-100%);
     }
     .scan-overlay.active { opacity: 1; animation: scanSweep 0.55s linear; }
     @keyframes scanSweep { from{transform:translateY(-100%)} to{transform:translateY(100%)} }
     .riddle-box {
-      width: 100%; text-align: left; font-size: 12px; color: #bcbcbc; line-height: 1.65;
-      border-left: 2px solid #444; padding-left: 12px; margin-bottom: 12px;
+      width: 100%; text-align: left; font-size: 12px; color: #c0c0c0; line-height: 1.65;
+      border-left: 2px solid #4d4d4d; padding-left: 12px; margin-bottom: 12px;
     }
     .cipher-coords {
-      width: 100%; font-size: 11px; color: #e2e2e2; letter-spacing: 1.5px;
-      padding: 8px 10px; border: 1px solid #262626; background: #0a0a0a; margin-bottom: 12px;
+      width: 100%; font-size: 11px; color: #eaeaea; letter-spacing: 1.5px;
+      padding: 8px 10px; border: 1px solid #2b2b2b; background: #0a0a0a; margin-bottom: 12px;
     }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin-bottom: 12px; }
     .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: 100%; margin-bottom: 12px; }
     .cell {
-      background: linear-gradient(180deg, #0e0e0e, #070707); border: 1px solid #282828;
-      color: #b0b0b0; padding: 13px 4px; font-size: 12px; cursor: pointer;
-      transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+      background: linear-gradient(180deg, #101010, #070707); border: 1px solid #2a2a2a;
+      color: #b8b8b8; padding: 13px 4px; font-size: 12px; cursor: pointer; transition: 0.18s ease;
     }
     .cell.rune { font-size: 18px; }
-    .cell.locked { border-color: #fff; color: #fff; background: #1c1c1c; }
-    .status-line { font-size: 11px; color: #848484; letter-spacing: 2px; min-height: 16px; margin-top: 4px; }
+    .cell.locked { border-color: #fff; color: #fff; background: #1f1f1f; box-shadow: 0 0 10px rgba(255,255,255,0.12); }
+    .status-line { font-size: 11px; color: #8c8c8c; letter-spacing: 2px; min-height: 16px; margin-top: 4px; }
     .btn {
-      background: #121212; border: 1px solid #525252; color: #efefef;
+      background: #131313; border: 1px solid #5c5c5c; color: #f2f2f2;
       font-family: inherit; font-size: 11px; letter-spacing: 2px; padding: 11px 14px; cursor: pointer;
     }
-    .btn:active { transform: scale(0.97); }
-    svg.butterfly { width: 110px; height: 110px; fill: #e6e6e6; cursor: pointer; margin-bottom: 18px; }
-    .resonance-box {
-      position: relative; width: 100%; height: 220px; border: 1px solid #282828;
-      background: radial-gradient(circle, #121212 0%, #050505 75%); margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: center;
+    .btn.locked { border-color: #fff; background: #262626; }
+    svg.butterfly { width: 116px; height: 116px; fill: #eaeaea; cursor: pointer; margin-bottom: 16px; animation: wingPulse 3s ease-in-out infinite; }
+    @keyframes wingPulse { 0%,100%{filter:drop-shadow(0 0 6px rgba(255,255,255,0.15))} 50%{filter:drop-shadow(0 0 16px rgba(255,255,255,0.35))} }
+        .resonance-box {
+      position: relative; width: 100%; height: 230px; border: 1px solid #303030;
+      background: radial-gradient(circle, #151515 0%, #050505 78%); margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
-    .ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(235,235,235,0.32); will-change: transform; }
-    .ring-dot { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #fff; top: -6px; left: 50%; margin-left: -6px; }
+    .ring {
+      position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28);
+      transform-origin: center center; will-change: transform;
+    }
+    .ring.locked { border-color: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.25); }
+    .ring-dot {
+      position: absolute; width: 12px; height: 12px; border-radius: 50%;
+      background: #fff; top: -6px; left: 50%; margin-left: -6px; box-shadow: 0 0 10px #fff;
+    }
     .vault-frame {
-      position: relative; width: 100%; height: 186px; border: 2px solid #383838;
-      background: #080808; perspective: 900px; overflow: hidden; margin-bottom: 10px;
+      position: relative; width: 100%; height: 194px; border: 2px solid #444;
+      background: #070707; perspective: 1000px; overflow: hidden; margin-bottom: 10px;
     }
-    .vault-frame.leak { box-shadow: 0 0 18px rgba(255,255,255,0.22), inset 0 0 14px rgba(255,255,255,0.12); }
+    .vault-frame.leak { border-color: #cfcfcf; box-shadow: 0 0 22px rgba(255,255,255,0.32), inset 0 0 18px rgba(255,255,255,0.16); }
     .vault-door {
-      position: absolute; inset: 0; background: linear-gradient(145deg, #1c1c1c, #0c0c0c);
-      border-right: 3px solid #4d4d4d; transform-origin: left center;
-      transition: transform 0.9s cubic-bezier(0.22,1,0.36,1);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; z-index: 2;
+      position: absolute; inset: 0;
+      background: linear-gradient(145deg, #222 0%, #101010 55%, #191919 100%);
+      border-right: 4px solid #666; transform-origin: left center;
+      transition: transform 0.95s cubic-bezier(0.22,1,0.36,1);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; z-index: 3;
     }
-    .vault-frame.open .vault-door { transform: rotateY(-112deg); pointer-events: none; }
+    .vault-frame.open .vault-door { transform: rotateY(-116deg); pointer-events: none; }
     .vault-paper {
-      width: 86%; padding: 13px; background: #dcd5c5; color: #121212; font-size: 11px;
-      line-height: 1.65; letter-spacing: 1.2px; opacity: 0; transition: opacity 0.5s ease 0.35s;
+      width: 86%; padding: 14px; background: #dfd8c8; color: #121212; font-size: 11px;
+      line-height: 1.7; letter-spacing: 1.2px; opacity: 0; transform: scale(0.95);
+      transition: opacity 0.55s ease 0.35s, transform 0.55s ease 0.35s; z-index: 1;
     }
-    .vault-frame.open .vault-paper { opacity: 1; }
+    .vault-frame.open .vault-paper { opacity: 1; transform: scale(1); }
     .pin-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; margin-bottom: 10px; }
     .pin-input {
-      width: 100%; background: #0a0a0a; border: 1px solid #383838; color: #efefef;
+      width: 100%; background: #0a0a0a; border: 1px solid #3c3c3c; color: #f2f2f2;
       font-family: inherit; font-size: 12px; padding: 10px; text-align: center; letter-spacing: 2px;
     }
     .sliders { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; text-align: left; }
-    .slider-row { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #bdbdbd; }
-    .slider-row input[type="range"] { width: 100%; height: 24px; accent-color: #dcdcdc; cursor: pointer; }
-    .specimen-view {
-      width: 100%; padding: 14px; border: 1px solid #2b2b2b; background: #090909;
-      margin-bottom: 12px; font-size: 12px; letter-spacing: 2px;
-    }
-    .terminus-seal {
-      display: none; width: 100%; text-align: left; border: 1px solid #5a5a5a;
-      background: #0c0c0c; padding: 18px; font-size: 12px; line-height: 1.8; margin-top: 12px;
-    }
-    .terminus-seal.sealed { display: block; animation: fadeIn 0.5s ease; }
-    .artifact-note { font-size: 10px; color: #4c4c4c; letter-spacing: 2px; margin-top: 8px; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #c8c8c8; }
+    .slider-row input[type="range"] { width: 100%; height: 26px; accent-color: #fff; cursor: pointer; }
+    .specimen-view { width: 100%; padding: 14px; border: 1px solid #303030; background: #090909; margin-bottom: 12px; font-size: 12px; letter-spacing: 2px; }
+    .terminus-seal { display: none; width: 100%; text-align: left; border: 1px solid #6a6a6a; background: #0d0d0d; padding: 18px; font-size: 12px; line-height: 1.85; margin-top: 12px; }
+    .terminus-seal.sealed { display: block; animation: stageIn 0.5s ease; }
+    .artifact-note { font-size: 10px; color: #525252; letter-spacing: 2px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -102,14 +105,14 @@
   <div class="header">SECTOR <span class="sector-anim" id="sector-num">01</span> // 24</div>
     <div class="stage active" id="page-1">
     <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100">
-      <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e6e6e6" stroke-width="1.5" fill="none"/>
+      <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#eaeaea" stroke-width="1.5" fill="none"/>
       <path d="M48 38 C30 15, 5 20, 12 45 C16 58, 35 55, 48 50 Z"/>
       <path d="M52 38 C70 15, 95 20, 88 45 C84 58, 65 55, 52 50 Z"/>
       <path d="M48 52 C32 56, 18 75, 30 85 C38 92, 46 75, 49 62 Z"/>
       <path d="M52 52 C68 56, 82 75, 70 85 C62 92, 54 75, 51 62 Z"/>
       <rect x="48.5" y="34" width="3" height="32" rx="1.5"/>
     </svg>
-    <div class="riddle-box">GREETINGS.<br>BEYOND THE CHRYSALIS LIES ONLY CONCORDANCE.<br>IDENTITY: 4099.</div>
+    <div class="riddle-box">GREETINGS.<br>THE BUTTERFLY IS THE GATEKEEPER OF 4099.<br>TOUCH IT TO BREAK THE CHRYSALIS.</div>
     <div class="artifact-note">SHARD-I // ANGLE 15°</div>
   </div>
   <div class="stage" id="page-2">
@@ -117,19 +120,19 @@
     <div class="grid-4" id="grid-p2"></div>
     <div class="status-line" id="status-p2">SEQUENCE: 0 / 4</div>
   </div>
-  <div class="stage" id="page-3">
+    <div class="stage" id="page-3">
     <div class="riddle-box">SILENT WINGS FOLD IN SHADOW<br>BENEATH THE PALE MOONLIGHT<br>SEEK TRUTH INSIDE THE VOID</div>
     <div class="cipher-coords">4:3:1 &nbsp; 1:5:5 &nbsp; 3:2:2 &nbsp; 2:3:1 &nbsp; 4:4:4</div>
     <div class="grid-5" id="grid-p3"></div>
     <div class="status-line" id="status-p3">GLYPHS: 0 / 5</div>
   </div>
-    <div class="stage" id="page-4">
-    <div class="riddle-box">HEX TO ASCII &rarr; MIRROR AXIS.</div>
+  <div class="stage" id="page-4">
+    <div class="riddle-box">HEX TO ASCII &rarr; MIRROR AXIS (I, M, A, G).</div>
     <div class="cipher-coords">0x49 &nbsp; 0x4D &nbsp; 0x41 &nbsp; 0x47</div>
     <div class="grid-4" id="grid-p4"></div>
     <div class="status-line" id="status-p4">SYMMETRY: 0 / 4</div>
   </div>
-  <div class="stage" id="page-5">
+    <div class="stage" id="page-5">
     <div class="riddle-box">FUTHARK LOCK // &#x16B2;=4 &#x16DF;=0 &#x16C9;=9</div>
     <div class="grid-4" id="grid-p5"></div>
     <div class="status-line" id="status-p5">SEAL: 0 / 4</div>
@@ -142,21 +145,21 @@
     <div class="status-line" id="status-p6">CONCORDANCE: 0 / 4</div>
   </div>
     <div class="stage" id="page-7">
-    <div class="riddle-box">HARMONIC RESONANCE // TAP R1, R2, R3 TO PHASE-LOCK.</div>
+    <div class="riddle-box">HARMONIC RESONANCE // LOCK ALL 3 ORBITAL RINGS.</div>
     <div class="resonance-box" id="res-box">
-      <div class="ring" id="ring-1" style="width:170px;height:170px;"><div class="ring-dot"></div></div>
-      <div class="ring" id="ring-2" style="width:124px;height:124px;"><div class="ring-dot"></div></div>
-      <div class="ring" id="ring-3" style="width:78px;height:78px;"><div class="ring-dot"></div></div>
+      <div class="ring" id="ring-1" style="width:176px;height:176px;"><div class="ring-dot"></div></div>
+      <div class="ring" id="ring-2" style="width:128px;height:128px;"><div class="ring-dot"></div></div>
+      <div class="ring" id="ring-3" style="width:80px;height:80px;"><div class="ring-dot"></div></div>
     </div>
     <div style="display:flex;gap:6px;width:100%;margin-bottom:10px;">
-      <button class="btn" style="flex:1" id="lock-r1">R1</button>
-      <button class="btn" style="flex:1" id="lock-r2">R2</button>
-      <button class="btn" style="flex:1" id="lock-r3">R3</button>
+      <button class="btn" style="flex:1" id="lock-r1">LOCK R1</button>
+      <button class="btn" style="flex:1" id="lock-r2">LOCK R2</button>
+      <button class="btn" style="flex:1" id="lock-r3">LOCK R3</button>
     </div>
     <div class="status-line" id="status-p7">RESONANCE: 0 / 3</div>
   </div>
   <div class="stage" id="page-8">
-    <div class="riddle-box">THE VAULT // DIAL NEAR 4099 MOD 100 = 99 (LIGHT LEAK AT &plusmn;2).</div>
+    <div class="riddle-box">THE VAULT // DIAL 99 (LIGHT LEAK AT &plusmn;2).</div>
     <input class="pin-input" id="dial-p8" type="number" min="0" max="99" placeholder="00-99">
     <div class="vault-frame" id="vault-frame">
       <div class="vault-door">
@@ -165,39 +168,37 @@
       </div>
       <div class="vault-paper" id="vault-paper">
         TORN FRAGMENTS // RETAIN ORDER:<br>
-        [OCT] 011 &nbsp;|&nbsp; [HEX] 0x0F &nbsp;|&nbsp; [ROM] IX<br>
-        CLOCKWISE: OCT &rarr; HEX &rarr; ROM
+        [OCT] 011 &nbsp;|&nbsp; [HEX] 0x0F &nbsp;|&nbsp; [ROM] IX
       </div>
     </div>
     <button class="btn" id="unlock-p8">TURN DIAL</button>
     <button class="btn" id="fold-p8" style="display:none;margin-top:8px;">FOLD &amp; PROCEED</button>
     <div class="status-line" id="status-p8">VAULT: SEALED</div>
   </div>
-  <div class="stage" id="page-9">
-    <div class="riddle-box">ASYMMETRIC WING // RIGHT WING ROTATED 90&deg; &amp; INVERTED.</div>
+    <div class="stage" id="page-9">
+    <div class="riddle-box">ASYMMETRIC WING // 90&deg; &rarr; INV &rarr; NEG &rarr; MIR.</div>
     <div class="grid-4" id="grid-p9"></div>
     <div class="status-line" id="status-p9">INVERSION: 0 / 4</div>
   </div>
-    <div class="stage" id="page-10">
-    <div class="riddle-box">SILENT DECOY // SELECT NON-MIRROR PRIMES (02, 03, 05, 13).</div>
+  <div class="stage" id="page-10">
+    <div class="riddle-box">SILENT DECOY // 02 &rarr; 03 &rarr; 05 &rarr; 13.</div>
     <div class="grid-4" id="grid-p10"></div>
     <div class="status-line" id="status-p10">RESIDUE: 0 / 4</div>
   </div>
   <div class="stage" id="page-11">
-    <div class="riddle-box">TORN CONCORDANCE // CLOCKWISE FROM VAULT SLIP.</div>
+    <div class="riddle-box">TORN CONCORDANCE // 011 &rarr; 0x0F &rarr; IX.</div>
     <div class="grid-4" id="grid-p11"></div>
     <div class="status-line" id="status-p11">FRAGMENTS: 0 / 3</div>
   </div>
   <div class="stage" id="page-12">
-    <div class="riddle-box">THE COLLECTOR'S PIN // ENTER 5-KEY ARTIFACT CODE.</div>
+    <div class="riddle-box">THE COLLECTOR'S PIN // ENTER 4099X.</div>
     <div class="pin-board" id="pin-p12"></div>
-    <input class="pin-input" id="pin-code" maxlength="5" placeholder="5 GLYPHS">
+    <input class="pin-input" id="pin-code" maxlength="5" placeholder="4099X">
     <button class="btn" id="verify-pin" style="margin-top:10px;">INSERT PIN</button>
     <div class="status-line" id="status-p12">PIN: UNSEALED</div>
-    <div class="artifact-note">SHARD-III // 4099</div>
   </div>
     <div class="stage" id="page-13">
-    <div class="riddle-box">IRIDESCENCE FILTER // ALIGN R=72, G=40, UV=99.</div>
+    <div class="riddle-box">IRIDESCENCE FILTER // R=72, G=40, UV=99 (&plusmn;3).</div>
     <div class="sliders">
       <label class="slider-row">R <span id="v-r">10</span><input type="range" id="s-r" min="0" max="100" value="10"></label>
       <label class="slider-row">G <span id="v-g">10</span><input type="range" id="s-g" min="0" max="100" value="10"></label>
@@ -208,59 +209,59 @@
     <div class="status-line" id="status-p13">SPECTRUM: PENDING</div>
   </div>
   <div class="stage" id="page-14">
-    <div class="riddle-box">VENATION TOPOLOGY // TRACE PRIME NODES (02 &rarr; 03 &rarr; 07 &rarr; 11).</div>
+    <div class="riddle-box">VENATION TOPOLOGY // 02 &rarr; 03 &rarr; 07 &rarr; 11.</div>
     <div class="grid-4" id="grid-p14"></div>
     <div class="status-line" id="status-p14">VEINS: 0 / 4</div>
   </div>
   <div class="stage" id="page-15">
-    <div class="riddle-box">EYE-SPOT PARALLAX // DIFFERENCE OF 84 AND 45.</div>
+    <div class="riddle-box">EYE-SPOT PARALLAX // 84 &rarr; 45 &rarr; 39.</div>
     <div class="grid-4" id="grid-p15"></div>
-    <div class="status-line" id="status-p15">PARALLAX: 0 / 4</div>
+    <div class="status-line" id="status-p15">PARALLAX: 0 / 3</div>
   </div>
-    <div class="stage" id="page-16">
-    <div class="riddle-box">PHOTONEGATIVE SPECIMEN // 3 ASYMMETRIC DEFECTS.</div>
+  <div class="stage" id="page-16">
+    <div class="riddle-box">PHOTONEGATIVE SPECIMEN // A1 &rarr; F2 &rarr; K3.</div>
     <div class="grid-4" id="grid-p16"></div>
     <div class="status-line" id="status-p16">DEFECTS: 0 / 3</div>
   </div>
-  <div class="stage" id="page-17">
-    <div class="riddle-box">CHRYSALIS VIGENERE // KEY: DANAUS (D-A-N-A).</div>
+    <div class="stage" id="page-17">
+    <div class="riddle-box">CHRYSALIS VIGENERE // D &rarr; A &rarr; N &rarr; A.</div>
     <div class="grid-4" id="grid-p17"></div>
     <div class="status-line" id="status-p17">CIPHER: 0 / 4</div>
   </div>
   <div class="stage" id="page-18">
-    <div class="riddle-box">FIBONACCI PHYLLOTAXIS // MODIFIED Fn = Fn-1 + Fn-2 + 1.</div>
+    <div class="riddle-box">FIBONACCI PHYLLOTAXIS // 04 &rarr; 07 &rarr; 12 &rarr; 20.</div>
     <div class="grid-4" id="grid-p18"></div>
     <div class="status-line" id="status-p18">SPIRAL: 0 / 4</div>
   </div>
-    <div class="stage" id="page-19">
-    <div class="riddle-box">MODULO WING-BEAT // 4099 MOD 12 = 07.</div>
+  <div class="stage" id="page-19">
+    <div class="riddle-box">MODULO WING-BEAT // 07 &rarr; 04 &rarr; 09 &rarr; 01.</div>
     <div class="grid-4" id="grid-p19"></div>
     <div class="status-line" id="status-p19">BEAT: 0 / 4</div>
   </div>
   <div class="stage" id="page-20">
-    <div class="riddle-box">XOR LEPIDOPTERA // BRAILLE/MORSE GATE.</div>
+    <div class="riddle-box">XOR LEPIDOPTERA // &middot;- &rarr; -&middot;&middot;&middot; &rarr; -&middot;-&middot; &rarr; -&middot;&middot;.</div>
     <div class="grid-4" id="grid-p20"></div>
     <div class="status-line" id="status-p20">GATE: 0 / 4</div>
   </div>
-  <div class="stage" id="page-21">
-    <div class="riddle-box">THE SILENT INDEX // ORIGIN GLYPHS (4-0-9-9).</div>
+    <div class="stage" id="page-21">
+    <div class="riddle-box">THE SILENT INDEX // 4 &rarr; 0 &rarr; 9 &rarr; 9.</div>
     <div class="grid-4" id="grid-p21"></div>
     <div class="status-line" id="status-p21">INDEX: 0 / 4</div>
   </div>
-    <div class="stage" id="page-22">
-    <div class="riddle-box">PUPA INCUBATION // TAP AFTER 2 SECONDS OF STILLNESS.</div>
+  <div class="stage" id="page-22">
+    <div class="riddle-box">PUPA INCUBATION // TAP, WAIT 2-4.5s, TAP AGAIN.</div>
     <div class="specimen-view" id="pupa-timer">STANDBY</div>
     <button class="btn" id="pupa-btn">PULSE HARVEST</button>
     <div class="status-line" id="status-p22">CHRONO: WAITING</div>
   </div>
   <div class="stage" id="page-23">
-    <div class="riddle-box">TAXONOMIC ELIMINATION // SELECT BUTTERFLY (CLUBBED).</div>
+    <div class="riddle-box">TAXONOMIC ELIMINATION // SELECT CLUB-WING.</div>
     <div class="grid-4" id="grid-p23"></div>
     <div class="status-line" id="status-p23">TAXON: PENDING</div>
   </div>
   <div class="stage" id="page-24">
-    <div class="riddle-box">TERMINUS SEAL // SHA-256 CONCORDANCE (CODE: 4099).</div>
-    <input class="pin-input" id="final-code" placeholder="ENTER CONCORDANCE">
+    <div class="riddle-box">TERMINUS SEAL // ENTER 4099.</div>
+    <input class="pin-input" id="final-code" placeholder="4099">
     <button class="btn" id="seal-btn" style="margin-top:10px;">SEAL TERMINUS</button>
     <div class="status-line" id="status-p24">SEAL: OPEN</div>
     <div class="terminus-seal" id="terminus-box">
@@ -281,15 +282,12 @@
 
     function animateSectorCounter(targetNum) {
       sectorNumEl.classList.add('pulse');
-      let val = Math.max(1, targetNum - 3);
+      let val = Math.max(1, targetNum - 2);
       const timer = setInterval(() => {
         sectorNumEl.textContent = String(val).padStart(2, '0');
-        if (val >= targetNum) {
-          clearInterval(timer);
-          sectorNumEl.classList.remove('pulse');
-        }
+        if (val >= targetNum) { clearInterval(timer); sectorNumEl.classList.remove('pulse'); }
         val++;
-      }, 45);
+      }, 50);
     }
 
     function advanceTo(next) {
@@ -307,7 +305,7 @@
         else if (ringRaf) { cancelAnimationFrame(ringRaf); ringRaf = null; }
         history.pushState(null, null, location.href);
       }, 280);
-      setTimeout(() => { scanEl.classList.remove('active'); lockedTransition = false; }, 1100);
+      setTimeout(() => { scanEl.classList.remove('active'); lockedTransition = false; }, 1050);
     }
 
     function fail(statusEl, resetText) {
@@ -331,7 +329,7 @@
           if (id === target[step]) {
             el.classList.add('locked'); step++;
             status.textContent = `${prefix}: ${step} / ${target.length}`;
-            if (step === target.length) { done = true; status.textContent = "VERIFIED"; setTimeout(onDone, 480); }
+            if (step === target.length) { done = true; status.textContent = "VERIFIED"; setTimeout(onDone, 450); }
           } else {
             step = 0; grid.querySelectorAll('.cell').forEach(c => c.classList.remove('locked'));
             fail(status, `${prefix}: 0 / ${target.length}`);
@@ -340,8 +338,7 @@
         grid.appendChild(el);
       });
     }
-
-    document.getElementById('trigger-1').addEventListener('click', () => advanceTo(2));
+          document.getElementById('trigger-1').addEventListener('click', () => advanceTo(2));
     bindGrid('grid-p2','status-p2',["02","04","06","08","12","16","3301","4019","4099","4909","9049","9904","108","773","00","01"],["4099","04","06","9904"],"SEQUENCE",()=>advanceTo(3));
     bindGrid('grid-p3','status-p3',["A","B","D","E","G","H","I","K","L","M","N","O","P","R","S","T","U","V","W","Y"],["M","O","R","P","H"],"GLYPHS",()=>advanceTo(4));
     bindGrid('grid-p4','status-p4',[{id:"R1",v:"I"},{id:"X",v:"X"},{id:"Z",v:"Z"},{id:"I",v:"I"},{id:"R3",v:"M"},{id:"Q",v:"Q"},{id:"W",v:"W"},{id:"M",v:"M"},{id:"R5",v:"A"},{id:"E",v:"E"},{id:"N",v:"N"},{id:"A",v:"A"},{id:"R7",v:"G"},{id:"O",v:"O"},{id:"S",v:"S"},{id:"G",v:"G"}],["R1","R3","R5","R7"],"SYMMETRY",()=>advanceTo(5));
@@ -353,69 +350,52 @@
       bindGrid('grid-p6','status-p6',nodes,target,"CONCORDANCE",()=>advanceTo(7));
     })();
 
-    const rings = [
-      { el: document.getElementById('ring-1'), sp: 1.2, a: 0, l: false },
-      { el: document.getElementById('ring-2'), sp: -2.0, a: 1.2, l: false },
-      { el: document.getElementById('ring-3'), sp: 2.8, a: 2.4, l: false }
-    ];
-    let resDone = false;
-    function startResonance() {
-      if (resDone || ringRaf) return;
-      const stepFrame = () => {
-        rings.forEach(x => { if (!x.l) { x.a += x.sp; x.el.style.transform = `rotate(${x.a}deg)`; } });
-        if (!resDone && current === 7) ringRaf = requestAnimationFrame(stepFrame);
-      };
-      ringRaf = requestAnimationFrame(stepFrame);
+    const rings=[{el:document.getElementById('ring-1'),sp:1.5,a:0,l:false},{el:document.getElementById('ring-2'),sp:-2.4,a:1.2,l:false},{el:document.getElementById('ring-3'),sp:3.2,a:2.4,l:false}];
+    let resDone=false;
+    function startResonance(){
+      if(resDone||ringRaf)return;
+      const tick=()=>{ rings.forEach(x=>{if(!x.l){x.a+=x.sp;x.el.style.transform=`rotate(${x.a}deg)`;}}); if(!resDone&&current===7)ringRaf=requestAnimationFrame(tick); };
+      ringRaf=requestAnimationFrame(tick);
     }
-    ['lock-r1','lock-r2','lock-r3'].forEach((id, i) => {
-      document.getElementById(id).addEventListener('click', () => {
-        if (resDone) return;
-        rings[i].l = !rings[i].l;
-        const c = rings.filter(x => x.l).length;
-        document.getElementById('status-p7').textContent = `RESONANCE: ${c} / 3`;
-        if (c === 3) { resDone = true; if (ringRaf) cancelAnimationFrame(ringRaf); setTimeout(() => advanceTo(8), 480); }
+    ['lock-r1','lock-r2','lock-r3'].forEach((id,i)=>{
+      const btn=document.getElementById(id);
+      btn.addEventListener('click',()=>{
+        if(resDone)return; rings[i].l=!rings[i].l; rings[i].el.classList.toggle('locked',rings[i].l); btn.classList.toggle('locked',rings[i].l);
+        const c=rings.filter(x=>x.l).length; document.getElementById('status-p7').textContent=`RESONANCE: ${c} / 3`;
+        if(c===3){resDone=true;if(ringRaf)cancelAnimationFrame(ringRaf);setTimeout(()=>advanceTo(8),480);}
       });
     });
 
     (function initP8(){
-      const inp=document.getElementById('dial-p8'), frame=document.getElementById('vault-frame'), ro=document.getElementById('dial-readout'), fold=document.getElementById('fold-p8');
-      inp.addEventListener('input',()=>{
-        const v=Number(inp.value||0); ro.textContent=(v*3.6).toFixed(0)+'°';
-        frame.classList.toggle('leak', Math.abs(v-99)<=2);
-      });
+      const inp=document.getElementById('dial-p8'),frame=document.getElementById('vault-frame'),ro=document.getElementById('dial-readout'),fold=document.getElementById('fold-p8');
+      inp.addEventListener('input',()=>{ const v=Number(inp.value||0); ro.textContent=(v*3.6).toFixed(0)+'°'; frame.classList.toggle('leak',Math.abs(v-99)<=2); });
       document.getElementById('unlock-p8').addEventListener('click',()=>{
         if(Number(inp.value)===99){ frame.classList.add('open'); fold.style.display='inline-block'; document.getElementById('status-p8').textContent='VAULT OPEN // INSPECT SLIP'; }
         else fail(document.getElementById('status-p8'),'VAULT: SEALED');
       });
       fold.addEventListener('click',()=>advanceTo(9));
     })();
-
-    bindGrid('grid-p9','status-p9',["90°","INV","ROT","0°","180°","NEG","POS","45°","270°","MIR","XOR","60°","15°","SYM","30°","75°"],["90°","INV","NEG","MIR"],"INVERSION",()=>advanceTo(10));
+          bindGrid('grid-p9','status-p9',["90°","INV","ROT","0°","180°","NEG","POS","45°","270°","MIR","XOR","60°","15°","SYM","30°","75°"],["90°","INV","NEG","MIR"],"INVERSION",()=>advanceTo(10));
     bindGrid('grid-p10','status-p10',["07","02","11","03","70","05","11","13","07","31","17","19","23","29","37","41"],["02","03","05","13"],"RESIDUE",()=>advanceTo(11));
     bindGrid('grid-p11','status-p11',["0x0F","IX","011","0x0A","IV","077","0x0E","V","022","0x0B","XI","033","0x0C","XII","044","0x0D"],["011","0x0F","IX"],"FRAGMENTS",()=>advanceTo(12));
 
     (function initP12(){
       const board=document.getElementById('pin-p12');
-      for(let i=0;i<5;i++){ const d=document.createElement('div'); d.className='cell'; d.textContent='•'; board.appendChild(d); }
+      for(let i=0;i<5;i++){const d=document.createElement('div');d.className='cell';d.textContent='•';board.appendChild(d);}
       document.getElementById('verify-pin').addEventListener('click',()=>{
         const code=document.getElementById('pin-code').value.trim().toUpperCase();
-        if(code==='4099X'||code==='40990'){ document.getElementById('status-p12').textContent='PIN LOCKED'; setTimeout(()=>advanceTo(13),450); }
+        if(code==='4099X'||code==='40990'){document.getElementById('status-p12').textContent='PIN LOCKED';setTimeout(()=>advanceTo(13),450);}
         else fail(document.getElementById('status-p12'),'PIN: UNSEALED');
       });
     })();
-        (function initP13(){
-      const sr=document.getElementById('s-r'), sg=document.getElementById('s-g'), suv=document.getElementById('s-uv');
-      const sync=()=>{
-        document.getElementById('v-r').textContent=sr.value;
-        document.getElementById('v-g').textContent=sg.value;
-        document.getElementById('v-uv').textContent=suv.value;
-      };
-      sr.addEventListener('input',sync); sg.addEventListener('input',sync); suv.addEventListener('input',sync);
+
+    (function initP13(){
+      const sr=document.getElementById('s-r'),sg=document.getElementById('s-g'),suv=document.getElementById('s-uv');
+      const sync=()=>{document.getElementById('v-r').textContent=sr.value;document.getElementById('v-g').textContent=sg.value;document.getElementById('v-uv').textContent=suv.value;};
+      sr.addEventListener('input',sync);sg.addEventListener('input',sync);suv.addEventListener('input',sync);
       document.getElementById('check-13').addEventListener('click',()=>{
-        if(Math.abs(+sr.value-72)<=3 && Math.abs(+sg.value-40)<=3 && Math.abs(+suv.value-99)<=3){
-          document.getElementById('irid-view').textContent='MORPH // GLYPH REVEALED';
-          setTimeout(()=>advanceTo(14),480);
-        } else fail(document.getElementById('status-p13'),'SPECTRUM: PENDING');
+        if(Math.abs(+sr.value-72)<=3&&Math.abs(+sg.value-40)<=3&&Math.abs(+suv.value-99)<=3){document.getElementById('irid-view').textContent='MORPH // GLYPH REVEALED';setTimeout(()=>advanceTo(14),480);}
+        else fail(document.getElementById('status-p13'),'SPECTRUM: PENDING');
       });
     })();
 
@@ -424,33 +404,29 @@
     bindGrid('grid-p16','status-p16',["A1","B2","C3","D4","E1","F2","G3","H4","I1","J2","K3","L4","M1","N2","O3","P4"],["A1","F2","K3"],"DEFECTS",()=>advanceTo(17));
     bindGrid('grid-p17','status-p17',["D","A","N","S","E","R","O","U","M","T","H","I","L","P","C","V"],["D","A","N","A"],"CIPHER",()=>advanceTo(18));
     bindGrid('grid-p18','status-p18',["01","02","04","07","12","20","33","54","03","05","08","13","21","34","55","89"],["04","07","12","20"],"SPIRAL",()=>advanceTo(19));
-    bindGrid('grid-p19','status-p19',["01","03","05","07","09","11","02","04","06","08","10","12","00","13","14","15"],["07","04","09","01"],"BEAT",()=>advanceTo(20));
+          bindGrid('grid-p19','status-p19',["01","03","05","07","09","11","02","04","06","08","10","12","00","13","14","15"],["07","04","09","01"],"BEAT",()=>advanceTo(20));
     bindGrid('grid-p20','status-p20',["·-","-···","-·-·","-··","·","··-·","--·","····","··","·---","-·-","·-··","--","-·","---","·--·"],["·-","-···","-·-·","-··"],"GATE",()=>advanceTo(21));
     bindGrid('grid-p21','status-p21',["4","0","9","9","3","1","8","7","2","5","6","0","9","4","1","3"],["4","0","9","9"],"INDEX",()=>advanceTo(22));
 
     (function initP22(){
-      let t0=0; const btn=document.getElementById('pupa-btn'), view=document.getElementById('pupa-timer');
+      let t0=0;const btn=document.getElementById('pupa-btn'),view=document.getElementById('pupa-timer');
       btn.addEventListener('click',()=>{
-        if(!t0){ t0=Date.now(); view.textContent='INCUBATING...'; return; }
-        const dt=(Date.now()-t0)/1000; t0=0;
-        if(dt>=1.8 && dt<=4.5){ view.textContent='HARVESTED'; setTimeout(()=>advanceTo(23),450); }
-        else { view.textContent='STANDBY'; fail(document.getElementById('status-p22'),'CHRONO: WAITING'); }
+        if(!t0){t0=Date.now();view.textContent='INCUBATING...';return;}
+        const dt=(Date.now()-t0)/1000;t0=0;
+        if(dt>=1.8&&dt<=4.5){view.textContent='HARVESTED';setTimeout(()=>advanceTo(23),450);}
+        else{view.textContent='STANDBY';fail(document.getElementById('status-p22'),'CHRONO: WAITING');}
       });
     })();
 
     bindGrid('grid-p23','status-p23',["MOTH-1","MOTH-2","CLUB-WING","MOTH-3","MOTH-4","MOTH-5","MOTH-6","MOTH-7","MOTH-8","MOTH-9","MOTH-10","MOTH-11","MOTH-12","MOTH-13","MOTH-14","MOTH-15"],["CLUB-WING"],"TAXON",()=>advanceTo(24));
 
     document.getElementById('seal-btn').addEventListener('click', async ()=>{
-      const raw = document.getElementById('final-code').value.trim().toUpperCase();
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
-      const hex = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-      const target = "c01d52605d5c627125d049631526992c3e26925135b8a4270577954f1a0687d4";
-      if(raw === '4099' || hex === target){
-        document.getElementById('status-p24').textContent='SEALED';
-        document.getElementById('terminus-box').classList.add('sealed');
-      } else {
-        fail(document.getElementById('status-p24'),'SEAL: OPEN');
-      }
+      const raw=document.getElementById('final-code').value.trim().toUpperCase();
+      const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+      const hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+      const target="c01d52605d5c627125d049631526992c3e26925135b8a4270577954f1a0687d4";
+      if(raw==='4099'||hex===target){document.getElementById('status-p24').textContent='SEALED';document.getElementById('terminus-box').classList.add('sealed');}
+      else fail(document.getElementById('status-p24'),'SEAL: OPEN');
     });
   </script>
 </body>
