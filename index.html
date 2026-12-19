@@ -8,6 +8,7 @@
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
     body {
       background-color: #050505;
@@ -17,11 +18,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      height: 100vh;
+      min-height: 100dvh;
       margin: 0;
-      padding: 30px 20px;
+      padding: 25px 20px;
       text-align: center;
-      overflow: hidden;
     }
     .header {
       font-size: 11px;
@@ -33,77 +33,61 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      animation: fadeIn 0.4s ease;
-      max-width: 500px;
+      animation: fadeIn 0.5s ease;
+      max-width: 480px;
+      width: 100%;
     }
     .stage.active {
       display: flex;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
     }
     svg.butterfly {
-      width: 110px;
-      height: 110px;
+      width: 115px;
+      height: 115px;
       fill: #e0e0e0;
       margin-bottom: 25px;
+      cursor: pointer;
+      transition: transform 0.3s ease, filter 0.3s ease;
       filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.15));
     }
+    svg.butterfly:active {
+      transform: scale(0.92);
+    }
     p {
-      line-height: 1.6;
+      line-height: 1.7;
       letter-spacing: 1px;
       font-size: 14px;
       margin: 0;
     }
-    .phase-tag {
-      margin-top: 22px;
-      color: #666;
+    .clue-hint {
+      margin-top: 18px;
       font-size: 12px;
-      letter-spacing: 2px;
+      color: #777;
+      font-style: italic;
+    }
+    .secret-trigger {
+      cursor: pointer;
+      border-bottom: 1px dotted #444;
+      padding: 2px 4px;
+    }
+    .secret-trigger:active {
+      color: #fff;
     }
     .empty-slot {
       border: 1px dashed #2a2a2a;
-      padding: 40px 30px;
+      padding: 45px 25px;
       color: #444;
       font-size: 13px;
       letter-spacing: 2px;
-    }
-    /* Navigasi Arah (D-Pad Minimalis) */
-    .nav-pad {
-      display: grid;
-      grid-template-columns: repeat(3, 44px);
-      grid-template-rows: repeat(3, 44px);
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .nav-btn {
-      background: #0d0d0d;
-      border: 1px solid #262626;
-      color: #888;
-      font-family: inherit;
-      font-size: 16px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
     }
-    .nav-btn:hover:not(:disabled) {
-      border-color: #d4d4d4;
-      color: #fff;
-      background: #161616;
-    }
-    .nav-btn:disabled {
-      opacity: 0.2;
-      cursor: default;
-    }
-    .nav-center {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .phase-tag {
       font-size: 11px;
       color: #555;
+      letter-spacing: 2px;
     }
   </style>
 </head>
@@ -111,9 +95,9 @@
 
   <div class="header">SECTOR <span id="sector-num">01</span> // 05</div>
 
-  <!-- HALAMAN 1 (AWAL) -->
+  <!-- HALAMAN 1: KLIK KUPU-KUPU UNTUK MAJU -->
   <div class="stage active" id="page-1">
-    <svg class="butterfly" viewBox="0 0 100 100" xmlns="http://w3.org">
+    <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100" xmlns="http://w3.org">
       <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e0e0e0" stroke-width="1.5" fill="none"/>
       <path d="M48 38 C30 15, 5 20, 12 45 C16 58, 35 55, 48 50 Z"/>
       <path d="M52 38 C70 15, 95 20, 88 45 C84 58, 65 55, 52 50 Z"/>
@@ -124,89 +108,74 @@
     <p>
       Greetings.<br><br>
       We are looking for minds capable of seeing beyond the chrysalis.<br>
-      Everything you need to begin is already before your eyes.<br><br>
-      Good luck.<br>
+      There is no turning back once the wings open.<br><br>
       <strong>4099</strong>
     </p>
-    <div class="phase-tag">PHASE I // METAMORPHOSIS</div>
+    <div class="clue-hint">Touch the chrysalis to awaken.</div>
   </div>
 
-  <!-- HALAMAN 2 (KOSONG) -->
+  <!-- HALAMAN 2: TEKA-TEKI SIMPEL (TEMUKAN KATA KUNCI YANG BISA DIKLIK) -->
   <div class="stage" id="page-2">
-    <div class="empty-slot">[ 02 // EMPTY CHAMBER ]</div>
-    <div class="phase-tag">PHASE II // UNASSIGNED</div>
+    <p>
+      Four stages define our existence:<br><br>
+      I. Egg<br>
+      II. Larva<br>
+      III. Pupa<br>
+      IV. <span class="secret-trigger" id="trigger-2">Imago</span><br><br>
+      Only the final form can fly forward.
+    </p>
+    <div class="clue-hint">Select what comes last.</div>
   </div>
 
-  <!-- HALAMAN 3 (KOSONG) -->
+  <!-- HALAMAN 3: KOSONG (TAP KOTAK UNTUK LANJUT TES) -->
   <div class="stage" id="page-3">
-    <div class="empty-slot">[ 03 // EMPTY CHAMBER ]</div>
-    <div class="phase-tag">PHASE III // UNASSIGNED</div>
+    <div class="empty-slot" id="trigger-3">[ 03 // EMPTY CHAMBER ]</div>
   </div>
 
-  <!-- HALAMAN 4 (KOSONG) -->
+  <!-- HALAMAN 4: KOSONG (TAP KOTAK UNTUK LANJUT TES) -->
   <div class="stage" id="page-4">
-    <div class="empty-slot">[ 04 // EMPTY CHAMBER ]</div>
-    <div class="phase-tag">PHASE IV // UNASSIGNED</div>
+    <div class="empty-slot" id="trigger-4">[ 04 // EMPTY CHAMBER ]</div>
   </div>
 
-  <!-- HALAMAN 5 (KOSONG) -->
+  <!-- HALAMAN 5: AKHIR -->
   <div class="stage" id="page-5">
-    <div class="empty-slot">[ 05 // EMPTY CHAMBER ]</div>
-    <div class="phase-tag">PHASE V // UNASSIGNED</div>
+    <div class="empty-slot">[ 05 // END OF CURRENT PATH ]</div>
   </div>
 
-  <!-- KONTROL ARAH -->
-  <div class="nav-pad">
-    <div></div>
-    <button class="nav-btn" id="btn-forward" title="Forward (Maju)">▲</button>
-    <div></div>
-    <button class="nav-btn" id="btn-left" title="Left (Kiri)">◀</button>
-    <div class="nav-center" id="pos-indicator">1/5</div>
-    <button class="nav-btn" id="btn-right" title="Right (Kanan)">▶</button>
-    <div></div>
-    <button class="nav-btn" id="btn-back" title="Back (Mundur)">▼</button>
-    <div></div>
-  </div>
+  <div class="phase-tag" id="phase-label">PHASE I // ONE-WAY</div>
 
   <script>
     let currentPage = 1;
-    const totalPages = 5;
+    const labels = [
+      "PHASE I // AWAKENING",
+      "PHASE II // METAMORPHOSIS",
+      "PHASE III // UNASSIGNED",
+      "PHASE IV // UNASSIGNED",
+      "PHASE V // TERMINUS"
+    ];
 
-    const btnForward = document.getElementById('btn-forward');
-    const btnBack = document.getElementById('btn-back');
-    const btnLeft = document.getElementById('btn-left');
-    const btnRight = document.getElementById('btn-right');
+    // Kunci tombol Back browser agar tidak bisa kembali ke halaman sebelumnya
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+      history.go(1);
+    };
 
-    function goToPage(page) {
-      if (page < 1 || page > totalPages) return;
-      document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
-      document.getElementById('page-' + page).classList.add('active');
-      currentPage = page;
+    function advanceTo(nextPage) {
+      if (nextPage <= currentPage || nextPage > 5) return;
+      document.getElementById('page-' + currentPage).classList.remove('active');
+      document.getElementById('page-' + nextPage).classList.add('active');
+      currentPage = nextPage;
 
-      document.getElementById('sector-num').textContent = String(page).padStart(2, '0');
-      document.getElementById('pos-indicator').textContent = page + '/' + totalPages;
-
-      btnForward.disabled = (page === totalPages);
-      btnRight.disabled = (page === totalPages);
-      btnBack.disabled = (page === 1);
-      btnLeft.disabled = (page === 1);
+      document.getElementById('sector-num').textContent = String(nextPage).padStart(2, '0');
+      document.getElementById('phase-label').textContent = labels[nextPage - 1];
+      history.pushState(null, null, location.href);
     }
 
-    // Maju (Atas / Kanan)
-    btnForward.addEventListener('click', () => goToPage(currentPage + 1));
-    btnRight.addEventListener('click', () => goToPage(currentPage + 1));
-
-    // Mundur (Bawah / Kiri)
-    btnBack.addEventListener('click', () => goToPage(currentPage - 1));
-    btnLeft.addEventListener('click', () => goToPage(currentPage - 1));
-
-    // Dukungan tombol panah keyboard
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') goToPage(currentPage + 1);
-      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') goToPage(currentPage - 1);
-    });
-
-    goToPage(1);
+    // Pemicu setiap halaman (hanya maju)
+    document.getElementById('trigger-1').addEventListener('click', () => advanceTo(2));
+    document.getElementById('trigger-2').addEventListener('click', () => advanceTo(3));
+    document.getElementById('trigger-3').addEventListener('click', () => advanceTo(4));
+    document.getElementById('trigger-4').addEventListener('click', () => advanceTo(5));
   </script>
 </body>
 </html>
