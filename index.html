@@ -18,7 +18,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 22px;
+      gap: 20px;
       min-height: 100dvh;
       margin: 0;
       padding: 20px 16px;
@@ -30,7 +30,7 @@
     }
     .header, .phase-tag {
       font-size: 11px;
-      color: #777;
+      color: #7c7c7c;
       letter-spacing: 3px;
     }
     .stage {
@@ -39,7 +39,7 @@
       align-items: center;
       justify-content: center;
       animation: fadeIn 0.35s ease;
-      max-width: 340px;
+      max-width: 350px;
       width: 100%;
     }
     .stage.active {
@@ -52,10 +52,11 @@
     svg.butterfly {
       width: 112px;
       height: 112px;
-      fill: #e0e0e0;
+      fill: #e4e4e4;
       margin-bottom: 22px;
       cursor: pointer;
       transition: transform 0.25s ease;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.14));
     }
     svg.butterfly:active {
       transform: scale(0.94);
@@ -68,21 +69,21 @@
     }
     .riddle-box {
       font-size: 12px;
-      color: #b0b0b0;
+      color: #b5b5b5;
       line-height: 1.65;
       margin-bottom: 12px;
-      border-left: 1px solid #383838;
+      border-left: 2px solid #3c3c3c;
       padding-left: 12px;
       text-align: left;
       width: 100%;
     }
     .cipher-coords {
       font-size: 11px;
-      color: #d4d4d4;
+      color: #dcdcdc;
       letter-spacing: 1.5px;
       margin-bottom: 12px;
       padding: 8px 10px;
-      border: 1px solid #222;
+      border: 1px solid #262626;
       background: #0a0a0a;
       width: 100%;
     }
@@ -101,9 +102,9 @@
       margin-bottom: 14px;
     }
     .cell {
-      background: #0a0a0a;
-      border: 1px solid #242424;
-      color: #9e9e9e;
+      background: linear-gradient(180deg, #0d0d0d 0%, #070707 100%);
+      border: 1px solid #262626;
+      color: #a6a6a6;
       padding: 13px 4px;
       font-size: 13px;
       cursor: pointer;
@@ -116,30 +117,60 @@
       transform: scale(0.96);
     }
     .cell.locked {
-      border-color: #d4d4d4;
+      border-color: #e0e0e0;
       color: #fff;
-      background: #171717;
+      background: #1a1a1a;
+      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.08);
     }
     .status-line {
       font-size: 11px;
-      color: #777;
+      color: #7c7c7c;
       letter-spacing: 2px;
       min-height: 16px;
     }
     .clue-hint {
       margin-top: 16px;
       font-size: 12px;
-      color: #777;
+      color: #7c7c7c;
       font-style: italic;
     }
+
+    /* Sector 07: Enhanced Orbital Radar Arena */
     .kinetic-arena {
       position: relative;
       width: 100%;
-      height: 230px;
-      border: 1px solid #222;
-      background: #070707;
+      height: 245px;
+      border: 1px solid #2b2b2b;
+      background:
+        radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, rgba(10,10,10,0.92) 45%, #050505 100%);
       margin-bottom: 14px;
       overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.85);
+    }
+    .radar-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border: 1px dashed rgba(212, 212, 212, 0.14);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .radar-ring.r1 { width: 125px; height: 110px; }
+    .radar-ring.r2 { width: 205px; height: 140px; }
+    .radar-cross-h {
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      height: 1px;
+      background: rgba(255,255,255,0.06);
+      pointer-events: none;
+    }
+    .radar-cross-v {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 1px;
+      background: rgba(255,255,255,0.06);
+      pointer-events: none;
     }
     .orbit-node {
       position: absolute;
@@ -147,58 +178,75 @@
       height: 44px;
       margin-left: -22px;
       margin-top: -22px;
-      border: 1px solid #383838;
-      background: #0b0b0b;
-      color: #d4d4d4;
+      border: 1px solid #4a4a4a;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #1c1c1c, #080808);
+      color: #e2e2e2;
       font-size: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      box-shadow: 0 0 12px rgba(255,255,255,0.08);
+      z-index: 2;
     }
     .orbit-node.locked {
-      border-color: #fff;
-      background: #1b1b1b;
-      color: #fff;
+      border-color: #ffffff;
+      background: #242424;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(255,255,255,0.28);
     }
+
+    /* Sector 08: CSS Safe / Vault */
     .vault-wrapper {
-      perspective: 900px;
+      perspective: 1000px;
       width: 100%;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .vault-frame {
       position: relative;
       width: 100%;
-      height: 175px;
-      border: 1px solid #2e2e2e;
-      background: #070707;
+      height: 196px;
+      border: 2px solid #363636;
+      background: repeating-linear-gradient(
+        45deg,
+        #090909,
+        #090909 8px,
+        #0d0d0d 8px,
+        #0d0d0d 16px
+      );
       padding: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.9);
     }
     .vault-paper {
-      width: 82%;
-      padding: 14px 12px;
-      background: #d8d3c5;
-      color: #111;
+      width: 86%;
+      padding: 15px 14px;
+      background: linear-gradient(180deg, #dfd9c9 0%, #cfc7b4 100%);
+      color: #141414;
       font-size: 11px;
       letter-spacing: 1.5px;
-      line-height: 1.65;
+      line-height: 1.7;
+      border: 1px solid #8c836f;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.85);
       opacity: 0;
-      transition: opacity 0.5s ease 0.3s;
+      transform: scale(0.94) rotate(-1deg);
+      transition: opacity 0.65s ease 0.35s, transform 0.65s ease 0.35s;
     }
     .vault-frame.open .vault-paper {
       opacity: 1;
+      transform: scale(1) rotate(-1deg);
     }
     .vault-door {
       position: absolute;
       inset: 0;
-      background: #121212;
-      border-right: 2px solid #383838;
+      background: linear-gradient(145deg, #1b1b1b 0%, #0d0d0d 55%, #161616 100%);
+      border-right: 4px solid #484848;
       transform-origin: left center;
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -207,20 +255,37 @@
       z-index: 2;
     }
     .vault-frame.open .vault-door {
-      transform: rotateY(-110deg);
+      transform: rotateY(-114deg);
       pointer-events: none;
     }
-    .vault-dial {
-      width: 64px;
-      height: 64px;
+    .vault-bolts {
+      position: absolute;
+      right: 10px;
+      top: 22px;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .vault-bolt {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      border: 1px solid #555;
+      background: #3a3a3a;
+      border: 1px solid #666;
+    }
+    .vault-dial {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid #686868;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      color: #e0e0e0;
-      transition: transform 0.3s ease;
+      font-size: 13px;
+      color: #efefef;
+      background: radial-gradient(circle, #181818 0%, #080808 100%);
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .vault-tumblers {
       display: grid;
@@ -230,34 +295,61 @@
       margin-bottom: 12px;
     }
     .tumbler-btn {
-      background: #0a0a0a;
-      border: 1px solid #242424;
-      color: #9e9e9e;
+      background: #0b0b0b;
+      border: 1px solid #2a2a2a;
+      color: #a6a6a6;
       padding: 10px 4px;
       font-size: 11px;
       cursor: pointer;
     }
     .tumbler-btn.locked {
-      border-color: #d4d4d4;
+      border-color: #e0e0e0;
       color: #fff;
-      background: #171717;
+      background: #1a1a1a;
     }
+    .proceed-btn {
+      display: none;
+      margin-top: 10px;
+      background: #121212;
+      border: 1px solid #777;
+      color: #f0f0f0;
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    .proceed-btn.show {
+      display: inline-block;
+    }
+
+    /* Sector 12: Enhanced Cicada-style Final Card */
     .terminus-seal {
-      border: 1px solid #333;
-      background: #090909;
-      padding: 18px 16px;
+      position: relative;
+      border: 1px solid #4c4c4c;
+      background: linear-gradient(180deg, #0e0e0e 0%, #070707 100%);
+      padding: 22px 18px;
       width: 100%;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.6px;
       font-size: 12px;
-      color: #e0e0e0;
-      line-height: 1.8;
+      color: #ececec;
+      line-height: 1.85;
       text-align: left;
       margin-top: 14px;
       display: none;
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
     }
     .terminus-seal.sealed {
       display: block;
-      border-color: #d4d4d4;
+      animation: fadeIn 0.6s ease;
+    }
+    .seal-tag {
+      font-size: 10px;
+      color: #888;
+      letter-spacing: 2.5px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #262626;
+      padding-bottom: 6px;
     }
   </style>
 </head>
@@ -265,7 +357,7 @@
   <div class="header">SECTOR <span id="sector-num">01</span> // 12</div>
   <div class="stage active" id="page-1">
     <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-      <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e0e0e0" stroke-width="1.5" fill="none"/>
+      <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e4e4e4" stroke-width="1.5" fill="none"/>
       <path d="M48 38 C30 15, 5 20, 12 45 C16 58, 35 55, 48 50 Z"/>
       <path d="M52 38 C70 15, 95 20, 88 45 C84 58, 65 55, 52 50 Z"/>
       <path d="M48 52 C32 56, 18 75, 30 85 C38 92, 46 75, 49 62 Z"/>
@@ -305,7 +397,12 @@
   </div>
   <div class="stage" id="page-7">
     <div class="riddle-box">Intercept the orbiting scales:<br>alpha &rarr; beta &rarr; gamma &rarr; delta.</div>
-    <div class="kinetic-arena" id="arena-p7"></div>
+    <div class="kinetic-arena" id="arena-p7">
+      <div class="radar-ring r1"></div>
+      <div class="radar-ring r2"></div>
+      <div class="radar-cross-h"></div>
+      <div class="radar-cross-v"></div>
+    </div>
     <div class="status-line" id="status-p7">INTERCEPTS: 0 / 4</div>
   </div>
   <div class="stage" id="page-8">
@@ -314,13 +411,23 @@
     <div class="vault-wrapper">
       <div class="vault-frame" id="vault-frame">
         <div class="vault-door" id="vault-door">
+          <div class="vault-bolts">
+            <span class="vault-bolt"></span>
+            <span class="vault-bolt"></span>
+            <span class="vault-bolt"></span>
+          </div>
           <div class="vault-dial" id="vault-dial">00</div>
-          <div style="font-size:10px;letter-spacing:2px;color:#777;">LOCKED</div>
+          <div style="font-size:10px;letter-spacing:2px;color:#888;">LOCKED</div>
         </div>
-        <div class="vault-paper" id="vault-paper">RETAIN FOR SECTOR XI:<br><strong>V-09-K-04</strong></div>
+        <div class="vault-paper" id="vault-paper">
+          ARCHIVE SLIP // 4099<br>
+          RETAIN FOR SECTOR XI:<br>
+          <strong>V-09-K-04</strong>
+        </div>
       </div>
     </div>
     <div class="status-line" id="status-p8">VAULT: SEALED</div>
+    <button class="proceed-btn" id="next-from-8">PROCEED TO SECTOR IX</button>
   </div>
   <div class="stage" id="page-9">
     <div class="riddle-box">Trace the primary diagonal on the 4x4 plane:<br>(1,1) &rarr; (2,2) &rarr; (3,3) &rarr; (4,4).</div>
@@ -342,8 +449,9 @@
     <div class="grid-4" id="grid-p12"></div>
     <div class="status-line" id="status-p12">ASCENSION: 0 / 4</div>
     <div class="terminus-seal" id="terminus-box">
+      <div class="seal-tag">4099 // ASCENDED</div>
       CONGRATULATIONS.<br>
-      YOU HAVE COMPLETED LEPIDOPTERA-01 // 4099.<br><br>
+      YOU HAVE COMPLETED LEPIDOPTERA-01.<br><br>
       THE CHRYSALIS IS SHATTERED.<br>
       SEEK THE NEXT FREQUENCY IN SILENCE.
     </div>
@@ -531,8 +639,8 @@
       let t = 0;
       function tick() {
         t += 1;
-        const cx = arena.clientWidth / 2 || 170;
-        const cy = arena.clientHeight / 2 || 115;
+        const cx = arena.clientWidth / 2 || 175;
+        const cy = arena.clientHeight / 2 || 122;
         nodeEls.forEach(({ cfg, el }) => {
           const angle = t * cfg.speed + cfg.phase;
           el.style.left = (cx + Math.cos(angle) * cfg.rx) + "px";
@@ -548,15 +656,17 @@
       const frame = document.getElementById('vault-frame');
       const dial = document.getElementById('vault-dial');
       const statusEl = document.getElementById('status-p8');
+      const nextBtn = document.getElementById('next-from-8');
       const target = ["T2", "T3", "T1"];
       let step = 0, opened = false, angle = 0;
+
       const btns = ["T1", "T2", "T3"].map((id, idx) => {
         const b = document.createElement('button');
         b.className = 'tumbler-btn';
         b.textContent = `TUMBLER 0${idx + 1}`;
         b.addEventListener('click', () => {
           if (opened || b.classList.contains('locked')) return;
-          angle += 120;
+          angle += 140;
           dial.style.transform = `rotate(${angle}deg)`;
           dial.textContent = String((step + 1) * 33).padStart(2, '0');
           if (id === target[step]) {
@@ -567,8 +677,8 @@
               opened = true;
               frame.classList.add('open');
               dial.textContent = "OK";
-              statusEl.textContent = "VAULT OPEN";
-              setTimeout(() => advanceTo(9), 2200);
+              statusEl.textContent = "VAULT OPEN // SLIP EXPOSED";
+              nextBtn.classList.add('show');
             }
           } else {
             step = 0;
@@ -580,6 +690,8 @@
         wrap.appendChild(b);
         return b;
       });
+
+      nextBtn.addEventListener('click', () => advanceTo(9));
     })();
 
     bindSequenceGrid({
