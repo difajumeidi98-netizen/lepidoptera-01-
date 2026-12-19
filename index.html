@@ -7,71 +7,67 @@
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      background: #050505; color: #d4d4d4;
+      background: #050505; color: #d8d8d8;
       font-family: 'Courier New', Courier, monospace;
       margin: 0; min-height: 100dvh; padding: 20px 16px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       text-align: center; transition: background-color 0.25s ease; overflow-x: hidden;
     }
     body.error-flash { background: #240707; }
-    body.shake { animation: errShake 0.36s ease; }
-    @keyframes errShake {
-      0%,100% { transform: translateX(0); }
-      25% { transform: translateX(-3px); }
-      75% { transform: translateX(3px); }
-    }
-    .header, .phase-tag { font-size: 11px; color: #7b7b7b; letter-spacing: 3px; }
-    .stage { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 360px; animation: fadeIn 0.45s ease; }
-    .stage.active { display: flex; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    body.shake { animation: errShake 0.34s ease; }
+    @keyframes errShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 75%{transform:translateX(3px)} }
+    .header, .phase-tag { font-size: 11px; color: #848484; letter-spacing: 3px; }
+    .sector-anim { display: inline-block; color: #fff; transition: transform 0.28s ease, opacity 0.28s ease; }
+    .sector-anim.pulse { transform: scale(1.18); opacity: 0.35; }
+    .stage { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 360px; }
+    .stage.active { display: flex; animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
     .scan-overlay {
       position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0;
       background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
-      transform: translateY(-100%); transition: opacity 0.2s ease;
+      transform: translateY(-100%);
     }
-    .scan-overlay.active { opacity: 1; animation: scanSweep 0.6s linear; }
-    @keyframes scanSweep { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+    .scan-overlay.active { opacity: 1; animation: scanSweep 0.55s linear; }
+    @keyframes scanSweep { from{transform:translateY(-100%)} to{transform:translateY(100%)} }
     .riddle-box {
-      width: 100%; text-align: left; font-size: 12px; color: #b6b6b6; line-height: 1.65;
-      border-left: 2px solid #3c3c3c; padding-left: 12px; margin-bottom: 12px;
+      width: 100%; text-align: left; font-size: 12px; color: #bcbcbc; line-height: 1.65;
+      border-left: 2px solid #444; padding-left: 12px; margin-bottom: 12px;
     }
     .cipher-coords {
-      width: 100%; font-size: 11px; color: #dedede; letter-spacing: 1.5px;
-      padding: 8px 10px; border: 1px solid #242424; background: #0a0a0a; margin-bottom: 12px;
+      width: 100%; font-size: 11px; color: #e2e2e2; letter-spacing: 1.5px;
+      padding: 8px 10px; border: 1px solid #262626; background: #0a0a0a; margin-bottom: 12px;
     }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin-bottom: 12px; }
     .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: 100%; margin-bottom: 12px; }
     .cell {
-      background: linear-gradient(180deg, #0d0d0d, #070707); border: 1px solid #262626;
-      color: #a8a8a8; padding: 12px 4px; font-size: 12px; cursor: pointer;
+      background: linear-gradient(180deg, #0e0e0e, #070707); border: 1px solid #282828;
+      color: #b0b0b0; padding: 13px 4px; font-size: 12px; cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
     }
     .cell.rune { font-size: 18px; }
-    .cell.locked { border-color: #e6e6e6; color: #fff; background: #1a1a1a; }
-    .status-line { font-size: 11px; color: #7c7c7c; letter-spacing: 2px; min-height: 16px; margin-top: 4px; }
+    .cell.locked { border-color: #fff; color: #fff; background: #1c1c1c; }
+    .status-line { font-size: 11px; color: #848484; letter-spacing: 2px; min-height: 16px; margin-top: 4px; }
     .btn {
-      background: #101010; border: 1px solid #484848; color: #e6e6e6;
-      font-family: inherit; font-size: 11px; letter-spacing: 2px; padding: 10px 14px; cursor: pointer;
+      background: #121212; border: 1px solid #525252; color: #efefef;
+      font-family: inherit; font-size: 11px; letter-spacing: 2px; padding: 11px 14px; cursor: pointer;
     }
     .btn:active { transform: scale(0.97); }
-    svg.butterfly { width: 110px; height: 110px; fill: #e4e4e4; cursor: pointer; margin-bottom: 18px; }
+    svg.butterfly { width: 110px; height: 110px; fill: #e6e6e6; cursor: pointer; margin-bottom: 18px; }
     .resonance-box {
-      position: relative; width: 100%; height: 220px; border: 1px solid #262626;
-      background: radial-gradient(circle, #111 0%, #050505 75%); margin-bottom: 12px;
+      position: relative; width: 100%; height: 220px; border: 1px solid #282828;
+      background: radial-gradient(circle, #121212 0%, #050505 75%); margin-bottom: 12px;
       display: flex; align-items: center; justify-content: center;
     }
-    .ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(220,220,220,0.28); }
-    .ring-dot {
-      position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #fff;
-      top: -6px; left: 50%; margin-left: -6px; box-shadow: 0 0 10px #fff;
-    }
+    .ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(235,235,235,0.32); will-change: transform; }
+    .ring-dot { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #fff; top: -6px; left: 50%; margin-left: -6px; }
     .vault-frame {
-      position: relative; width: 100%; height: 186px; border: 2px solid #363636;
+      position: relative; width: 100%; height: 186px; border: 2px solid #383838;
       background: #080808; perspective: 900px; overflow: hidden; margin-bottom: 10px;
     }
     .vault-frame.leak { box-shadow: 0 0 18px rgba(255,255,255,0.22), inset 0 0 14px rgba(255,255,255,0.12); }
     .vault-door {
-      position: absolute; inset: 0; background: linear-gradient(145deg, #1b1b1b, #0c0c0c);
-      border-right: 3px solid #4a4a4a; transform-origin: left center;
+      position: absolute; inset: 0; background: linear-gradient(145deg, #1c1c1c, #0c0c0c);
+      border-right: 3px solid #4d4d4d; transform-origin: left center;
       transition: transform 0.9s cubic-bezier(0.22,1,0.36,1);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; z-index: 2;
     }
@@ -81,32 +77,32 @@
       line-height: 1.65; letter-spacing: 1.2px; opacity: 0; transition: opacity 0.5s ease 0.35s;
     }
     .vault-frame.open .vault-paper { opacity: 1; }
-    .pin-board {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; margin-bottom: 10px;
-    }
+    .pin-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; margin-bottom: 10px; }
     .pin-input {
-      width: 100%; background: #0a0a0a; border: 1px solid #333; color: #e6e6e6;
-      font-family: inherit; font-size: 12px; padding: 9px; text-align: center; letter-spacing: 2px;
+      width: 100%; background: #0a0a0a; border: 1px solid #383838; color: #efefef;
+      font-family: inherit; font-size: 12px; padding: 10px; text-align: center; letter-spacing: 2px;
     }
-    .terminus-seal {
-      display: none; width: 100%; text-align: left; border: 1px solid #555;
-      background: #0b0b0b; padding: 18px; font-size: 12px; line-height: 1.8; margin-top: 12px;
-    }
-    .terminus-seal.sealed { display: block; }
-    .sliders { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .sliders { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; text-align: left; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #bdbdbd; }
+    .slider-row input[type="range"] { width: 100%; height: 24px; accent-color: #dcdcdc; cursor: pointer; }
     .specimen-view {
-      width: 100%; padding: 14px; border: 1px solid #282828; background: #090909;
+      width: 100%; padding: 14px; border: 1px solid #2b2b2b; background: #090909;
       margin-bottom: 12px; font-size: 12px; letter-spacing: 2px;
     }
-    .artifact-note { font-size: 10px; color: #444; letter-spacing: 2px; margin-top: 8px; }
+    .terminus-seal {
+      display: none; width: 100%; text-align: left; border: 1px solid #5a5a5a;
+      background: #0c0c0c; padding: 18px; font-size: 12px; line-height: 1.8; margin-top: 12px;
+    }
+    .terminus-seal.sealed { display: block; animation: fadeIn 0.5s ease; }
+    .artifact-note { font-size: 10px; color: #4c4c4c; letter-spacing: 2px; margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="scan-overlay" id="scan-overlay"></div>
-  <div class="header">SECTOR <span id="sector-num">01</span> // 24</div>
+  <div class="header">SECTOR <span class="sector-anim" id="sector-num">01</span> // 24</div>
     <div class="stage active" id="page-1">
     <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100">
-      <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e4e4e4" stroke-width="1.5" fill="none"/>
+      <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e6e6e6" stroke-width="1.5" fill="none"/>
       <path d="M48 38 C30 15, 5 20, 12 45 C16 58, 35 55, 48 50 Z"/>
       <path d="M52 38 C70 15, 95 20, 88 45 C84 58, 65 55, 52 50 Z"/>
       <path d="M48 52 C32 56, 18 75, 30 85 C38 92, 46 75, 49 62 Z"/>
@@ -127,7 +123,7 @@
     <div class="grid-5" id="grid-p3"></div>
     <div class="status-line" id="status-p3">GLYPHS: 0 / 5</div>
   </div>
-  <div class="stage" id="page-4">
+    <div class="stage" id="page-4">
     <div class="riddle-box">HEX TO ASCII &rarr; MIRROR AXIS.</div>
     <div class="cipher-coords">0x49 &nbsp; 0x4D &nbsp; 0x41 &nbsp; 0x47</div>
     <div class="grid-4" id="grid-p4"></div>
@@ -146,7 +142,7 @@
     <div class="status-line" id="status-p6">CONCORDANCE: 0 / 4</div>
   </div>
     <div class="stage" id="page-7">
-    <div class="riddle-box">HARMONIC RESONANCE // HOLD TO LOCK RINGS (3:5:7) THEN ALIGN.</div>
+    <div class="riddle-box">HARMONIC RESONANCE // TAP R1, R2, R3 TO PHASE-LOCK.</div>
     <div class="resonance-box" id="res-box">
       <div class="ring" id="ring-1" style="width:170px;height:170px;"><div class="ring-dot"></div></div>
       <div class="ring" id="ring-2" style="width:124px;height:124px;"><div class="ring-dot"></div></div>
@@ -182,7 +178,7 @@
     <div class="grid-4" id="grid-p9"></div>
     <div class="status-line" id="status-p9">INVERSION: 0 / 4</div>
   </div>
-  <div class="stage" id="page-10">
+    <div class="stage" id="page-10">
     <div class="riddle-box">SILENT DECOY // SELECT NON-MIRROR PRIMES (02, 03, 05, 13).</div>
     <div class="grid-4" id="grid-p10"></div>
     <div class="status-line" id="status-p10">RESIDUE: 0 / 4</div>
@@ -203,9 +199,9 @@
     <div class="stage" id="page-13">
     <div class="riddle-box">IRIDESCENCE FILTER // ALIGN R=72, G=40, UV=99.</div>
     <div class="sliders">
-      <input type="range" id="s-r" min="0" max="100" value="10">
-      <input type="range" id="s-g" min="0" max="100" value="10">
-      <input type="range" id="s-uv" min="0" max="100" value="10">
+      <label class="slider-row">R <span id="v-r">10</span><input type="range" id="s-r" min="0" max="100" value="10"></label>
+      <label class="slider-row">G <span id="v-g">10</span><input type="range" id="s-g" min="0" max="100" value="10"></label>
+      <label class="slider-row">UV <span id="v-uv">10</span><input type="range" id="s-uv" min="0" max="100" value="10"></label>
     </div>
     <div class="specimen-view" id="irid-view">MORPH // SPECTRUM LOCKED</div>
     <button class="btn" id="check-13">INSPECT SCALES</button>
@@ -221,7 +217,7 @@
     <div class="grid-4" id="grid-p15"></div>
     <div class="status-line" id="status-p15">PARALLAX: 0 / 4</div>
   </div>
-  <div class="stage" id="page-16">
+    <div class="stage" id="page-16">
     <div class="riddle-box">PHOTONEGATIVE SPECIMEN // 3 ASYMMETRIC DEFECTS.</div>
     <div class="grid-4" id="grid-p16"></div>
     <div class="status-line" id="status-p16">DEFECTS: 0 / 3</div>
@@ -251,7 +247,7 @@
     <div class="grid-4" id="grid-p21"></div>
     <div class="status-line" id="status-p21">INDEX: 0 / 4</div>
   </div>
-  <div class="stage" id="page-22">
+    <div class="stage" id="page-22">
     <div class="riddle-box">PUPA INCUBATION // TAP AFTER 2 SECONDS OF STILLNESS.</div>
     <div class="specimen-view" id="pupa-timer">STANDBY</div>
     <button class="btn" id="pupa-btn">PULSE HARVEST</button>
@@ -273,14 +269,28 @@
       THE SWARM REMEMBERS YOUR FREQUENCY.
     </div>
   </div>
-  <div class="phase-tag" id="phase-label">PHASE I // AWAKENING</div>
+  <div class="phase-tag" id="phase-label">PHASE 1 // LEPIDOPTERA</div>
     <script>
     const TOTAL = 24;
-    let current = 1, passed = 0, lockedTransition = false;
+    let current = 1, passed = 0, lockedTransition = false, ringRaf = null;
     const scanEl = document.getElementById('scan-overlay');
+    const sectorNumEl = document.getElementById('sector-num');
 
     history.pushState(null, null, location.href);
     window.onpopstate = () => history.go(1);
+
+    function animateSectorCounter(targetNum) {
+      sectorNumEl.classList.add('pulse');
+      let val = Math.max(1, targetNum - 3);
+      const timer = setInterval(() => {
+        sectorNumEl.textContent = String(val).padStart(2, '0');
+        if (val >= targetNum) {
+          clearInterval(timer);
+          sectorNumEl.classList.remove('pulse');
+        }
+        val++;
+      }, 45);
+    }
 
     function advanceTo(next) {
       if (lockedTransition || next <= current || next > TOTAL) return;
@@ -291,11 +301,13 @@
         document.getElementById('page-' + current).classList.remove('active');
         current = next;
         document.getElementById('page-' + current).classList.add('active');
-        document.getElementById('sector-num').textContent = String(current).padStart(2, '0');
+        animateSectorCounter(current);
         document.getElementById('phase-label').textContent = `PHASE ${current} // LEPIDOPTERA`;
+        if (current === 7) startResonance();
+        else if (ringRaf) { cancelAnimationFrame(ringRaf); ringRaf = null; }
         history.pushState(null, null, location.href);
-      }, 300);
-      setTimeout(() => { scanEl.classList.remove('active'); lockedTransition = false; }, 1200);
+      }, 280);
+      setTimeout(() => { scanEl.classList.remove('active'); lockedTransition = false; }, 1100);
     }
 
     function fail(statusEl, resetText) {
@@ -319,7 +331,7 @@
           if (id === target[step]) {
             el.classList.add('locked'); step++;
             status.textContent = `${prefix}: ${step} / ${target.length}`;
-            if (step === target.length) { done = true; status.textContent = "VERIFIED"; setTimeout(onDone, 500); }
+            if (step === target.length) { done = true; status.textContent = "VERIFIED"; setTimeout(onDone, 480); }
           } else {
             step = 0; grid.querySelectorAll('.cell').forEach(c => c.classList.remove('locked'));
             fail(status, `${prefix}: 0 / ${target.length}`);
@@ -341,19 +353,29 @@
       bindGrid('grid-p6','status-p6',nodes,target,"CONCORDANCE",()=>advanceTo(7));
     })();
 
-    (function initP7(){
-      const r=[{el:document.getElementById('ring-1'),sp:1.2,a:0,l:false},{el:document.getElementById('ring-2'),sp:-2.0,a:1.2,l:false},{el:document.getElementById('ring-3'),sp:2.8,a:2.4,l:false}];
-      let done=false;
-      setInterval(()=>{ if(done)return; r.forEach(x=>{ if(!x.l){x.a+=x.sp; x.el.style.transform=`rotate(${x.a}deg)`;} }); },40);
-      ['lock-r1','lock-r2','lock-r3'].forEach((id,i)=>{
-        document.getElementById(id).addEventListener('click',()=>{
-          if(done)return; r[i].l=!r[i].l;
-          const c=r.filter(x=>x.l).length;
-          document.getElementById('status-p7').textContent=`RESONANCE: ${c} / 3`;
-          if(c===3){done=true; setTimeout(()=>advanceTo(8),500);}
-        });
+    const rings = [
+      { el: document.getElementById('ring-1'), sp: 1.2, a: 0, l: false },
+      { el: document.getElementById('ring-2'), sp: -2.0, a: 1.2, l: false },
+      { el: document.getElementById('ring-3'), sp: 2.8, a: 2.4, l: false }
+    ];
+    let resDone = false;
+    function startResonance() {
+      if (resDone || ringRaf) return;
+      const stepFrame = () => {
+        rings.forEach(x => { if (!x.l) { x.a += x.sp; x.el.style.transform = `rotate(${x.a}deg)`; } });
+        if (!resDone && current === 7) ringRaf = requestAnimationFrame(stepFrame);
+      };
+      ringRaf = requestAnimationFrame(stepFrame);
+    }
+    ['lock-r1','lock-r2','lock-r3'].forEach((id, i) => {
+      document.getElementById(id).addEventListener('click', () => {
+        if (resDone) return;
+        rings[i].l = !rings[i].l;
+        const c = rings.filter(x => x.l).length;
+        document.getElementById('status-p7').textContent = `RESONANCE: ${c} / 3`;
+        if (c === 3) { resDone = true; if (ringRaf) cancelAnimationFrame(ringRaf); setTimeout(() => advanceTo(8), 480); }
       });
-    })();
+    });
 
     (function initP8(){
       const inp=document.getElementById('dial-p8'), frame=document.getElementById('vault-frame'), ro=document.getElementById('dial-readout'), fold=document.getElementById('fold-p8');
@@ -381,12 +403,21 @@
         else fail(document.getElementById('status-p12'),'PIN: UNSEALED');
       });
     })();
-
-    document.getElementById('check-13').addEventListener('click',()=>{
-      const r=+document.getElementById('s-r').value, g=+document.getElementById('s-g').value, uv=+document.getElementById('s-uv').value;
-      if(Math.abs(r-72)<=3 && Math.abs(g-40)<=3 && Math.abs(uv-99)<=3){ document.getElementById('irid-view').textContent='MORPH // GLYPH REVEALED'; setTimeout(()=>advanceTo(14),500); }
-      else fail(document.getElementById('status-p13'),'SPECTRUM: PENDING');
-    });
+        (function initP13(){
+      const sr=document.getElementById('s-r'), sg=document.getElementById('s-g'), suv=document.getElementById('s-uv');
+      const sync=()=>{
+        document.getElementById('v-r').textContent=sr.value;
+        document.getElementById('v-g').textContent=sg.value;
+        document.getElementById('v-uv').textContent=suv.value;
+      };
+      sr.addEventListener('input',sync); sg.addEventListener('input',sync); suv.addEventListener('input',sync);
+      document.getElementById('check-13').addEventListener('click',()=>{
+        if(Math.abs(+sr.value-72)<=3 && Math.abs(+sg.value-40)<=3 && Math.abs(+suv.value-99)<=3){
+          document.getElementById('irid-view').textContent='MORPH // GLYPH REVEALED';
+          setTimeout(()=>advanceTo(14),480);
+        } else fail(document.getElementById('status-p13'),'SPECTRUM: PENDING');
+      });
+    })();
 
     bindGrid('grid-p14','status-p14',["02","04","03","06","07","08","11","09","01","10","12","14","15","16","18","20"],["02","03","07","11"],"VEINS",()=>advanceTo(15));
     bindGrid('grid-p15','status-p15',["84","45","39","12","91","22","54","19","63","71","08","33","49","27","88","60"],["84","45","39"],"PARALLAX",()=>advanceTo(16));
