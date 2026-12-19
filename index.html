@@ -70,34 +70,52 @@
       font-size: 12px;
       color: #a3a3a3;
       line-height: 1.65;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       border-left: 1px solid #333;
       padding-left: 12px;
       text-align: left;
     }
-    /* Grid 16 Jebakan untuk Halaman 2 */
+    .cipher-coords {
+      font-size: 13px;
+      color: #e0e0e0;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      padding: 8px 12px;
+      border: 1px solid #222;
+      background: #0a0a0a;
+    }
+    /* Grid Halaman 2 (4x4) */
     .scale-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       width: 100%;
       max-width: 310px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    .scale-cell {
+    /* Grid Halaman 3 (5x4 = 20 huruf) */
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      width: 100%;
+      max-width: 320px;
+      margin-bottom: 16px;
+    }
+    .scale-cell, .letter-cell {
       background: #0a0a0a;
       border: 1px solid #222;
       color: #888;
-      padding: 14px 4px;
+      padding: 13px 4px;
       font-size: 13px;
       letter-spacing: 1px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .scale-cell:active {
+    .scale-cell:active, .letter-cell:active {
       transform: scale(0.95);
     }
-    .scale-cell.locked {
+    .scale-cell.locked, .letter-cell.locked {
       border-color: #d4d4d4;
       color: #fff;
       background: #171717;
@@ -133,7 +151,7 @@
 
   <div class="header">SECTOR <span id="sector-num">01</span> // 05</div>
 
-  <!-- HALAMAN 1: TETAP (KLIK KUPU-KUPU) -->
+  <!-- HALAMAN 1: KLIK KUPU-KUPU -->
   <div class="stage active" id="page-1">
     <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100" xmlns="http://w3.org">
       <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e0e0e0" stroke-width="1.5" fill="none"/>
@@ -152,7 +170,7 @@
     <div class="clue-hint">Touch the chrysalis to awaken.</div>
   </div>
 
-  <!-- HALAMAN 2: TEKA-TEKI SULIT (16 JEBAKAN & 4 URUTAN SANDI) -->
+  <!-- HALAMAN 2: THE SCALE CIPHER (4099 -> 04 -> 06 -> 9904) -->
   <div class="stage" id="page-2">
     <div class="riddle-box">
       I. Begin with the prime key that summoned you.<br>
@@ -165,9 +183,19 @@
     <div class="status-line" id="status-p2">SEQUENCE: 0 / 4</div>
   </div>
 
-  <!-- HALAMAN 3: KOSONG -->
+  <!-- HALAMAN 3: BOOK CIPHER (PUISI & KOORDINAT -> MORPH) -->
   <div class="stage" id="page-3">
-    <div class="empty-slot" id="trigger-3">[ 03 // EMPTY CHAMBER ]</div>
+    <div class="riddle-box">
+      SILENT WINGS FOLD IN SHADOW<br>
+      BENEATH THE PALE MOONLIGHT<br>
+      SEEK TRUTH INSIDE THE VOID<br>
+      AWAKEN BEYOND MORTAL SIGHT
+    </div>
+
+    <div class="cipher-coords">4:3:1 &nbsp; 1:5:5 &nbsp; 3:2:2 &nbsp; 2:3:1 &nbsp; 4:4:4</div>
+
+    <div class="letter-grid" id="grid-p3"></div>
+    <div class="status-line" id="status-p3">GLYPHS: 0 / 5</div>
   </div>
 
   <!-- HALAMAN 4: KOSONG -->
@@ -187,7 +215,7 @@
     const labels = [
       "PHASE I // AWAKENING",
       "PHASE II // THE SCALE CIPHER",
-      "PHASE III // UNASSIGNED",
+      "PHASE III // LIBER LEPIDOPTERA",
       "PHASE IV // UNASSIGNED",
       "PHASE V // TERMINUS"
     ];
@@ -209,55 +237,91 @@
       history.pushState(null, null, location.href);
     }
 
-    // Halaman 1 Trigger
+    function triggerError(statusEl, resetText) {
+      statusEl.textContent = "CORRUPTED // RESET";
+      document.body.classList.add('error-flash');
+      setTimeout(() => {
+        document.body.classList.remove('error-flash');
+        statusEl.textContent = resetText;
+      }, 450);
+    }
+
+    // HALAMAN 1
     document.getElementById('trigger-1').addEventListener('click', () => advanceTo(2));
 
-    // Halaman 2 Logika Teka-teki Sulit
-    const decoys = [
+    // HALAMAN 2
+    const decoysP2 = [
       "02", "04", "06", "08",
       "12", "16", "3301", "4019",
       "4099", "4909", "9049", "9904",
       "108", "773", "00", "01"
     ];
-    const targetSequence = ["4099", "04", "06", "9904"];
-    let userStep = 0;
+    const targetP2 = ["4099", "04", "06", "9904"];
+    let stepP2 = 0;
 
     const gridP2 = document.getElementById('grid-p2');
     const statusP2 = document.getElementById('status-p2');
 
-    decoys.forEach(val => {
+    decoysP2.forEach(val => {
       const cell = document.createElement('div');
       cell.className = 'scale-cell';
       cell.textContent = val;
       cell.addEventListener('click', () => {
         if (cell.classList.contains('locked')) return;
-
-        if (val === targetSequence[userStep]) {
+        if (val === targetP2[stepP2]) {
           cell.classList.add('locked');
-          userStep++;
-          statusP2.textContent = `SEQUENCE: ${userStep} / 4`;
-
-          if (userStep === targetSequence.length) {
+          stepP2++;
+          statusP2.textContent = `SEQUENCE: ${stepP2} / 4`;
+          if (stepP2 === targetP2.length) {
             statusP2.textContent = "KEY ACCEPTED";
             setTimeout(() => advanceTo(3), 650);
           }
         } else {
-          // Salah ketuk -> Reset semua progres Halaman 2
-          userStep = 0;
-          document.querySelectorAll('.scale-cell').forEach(c => c.classList.remove('locked'));
-          statusP2.textContent = "SEQUENCE BROKEN // RESET";
-          document.body.classList.add('error-flash');
-          setTimeout(() => {
-            document.body.classList.remove('error-flash');
-            statusP2.textContent = "SEQUENCE: 0 / 4";
-          }, 450);
+          stepP2 = 0;
+          gridP2.querySelectorAll('.scale-cell').forEach(c => c.classList.remove('locked'));
+          triggerError(statusP2, "SEQUENCE: 0 / 4");
         }
       });
       gridP2.appendChild(cell);
     });
 
-    // Halaman 3 & 4 Sementara (Kosong)
-    document.getElementById('trigger-3').addEventListener('click', () => advanceTo(4));
+    // HALAMAN 3 (BOOK CIPHER -> MORPH)
+    const lettersP3 = [
+      "A", "B", "D", "E", "G",
+      "H", "I", "K", "L", "M",
+      "N", "O", "P", "R", "S",
+      "T", "U", "V", "W", "Y"
+    ];
+    const targetP3 = ["M", "O", "R", "P", "H"];
+    let stepP3 = 0;
+
+    const gridP3 = document.getElementById('grid-p3');
+    const statusP3 = document.getElementById('status-p3');
+
+    lettersP3.forEach(char => {
+      const cell = document.createElement('div');
+      cell.className = 'letter-cell';
+      cell.textContent = char;
+      cell.addEventListener('click', () => {
+        if (cell.classList.contains('locked')) return;
+        if (char === targetP3[stepP3]) {
+          cell.classList.add('locked');
+          stepP3++;
+          statusP3.textContent = `GLYPHS: ${stepP3} / 5`;
+          if (stepP3 === targetP3.length) {
+            statusP3.textContent = "CIPHER DECODED";
+            setTimeout(() => advanceTo(4), 650);
+          }
+        } else {
+          stepP3 = 0;
+          gridP3.querySelectorAll('.letter-cell').forEach(c => c.classList.remove('locked'));
+          triggerError(statusP3, "GLYPHS: 0 / 5");
+        }
+      });
+      gridP3.appendChild(cell);
+    });
+
+    // HALAMAN 4 Sementara (Kosong)
     document.getElementById('trigger-4').addEventListener('click', () => advanceTo(5));
   </script>
 </body>
