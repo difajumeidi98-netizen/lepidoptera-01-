@@ -84,7 +84,6 @@
       border: 1px solid #222;
       background: #0a0a0a;
     }
-    /* Grid Halaman 2 (4x4) */
     .scale-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -93,7 +92,6 @@
       max-width: 310px;
       margin-bottom: 16px;
     }
-    /* Grid Halaman 3 (5x4 = 20 huruf) */
     .letter-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -102,7 +100,23 @@
       max-width: 320px;
       margin-bottom: 16px;
     }
-    .scale-cell, .letter-cell {
+    .sym-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 310px;
+      margin-bottom: 16px;
+    }
+    .rune-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 310px;
+      margin-bottom: 16px;
+    }
+    .scale-cell, .letter-cell, .sym-cell, .rune-cell {
       background: #0a0a0a;
       border: 1px solid #222;
       color: #888;
@@ -112,10 +126,14 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .scale-cell:active, .letter-cell:active {
+    .rune-cell {
+      font-size: 18px;
+      padding: 14px 4px;
+    }
+    .scale-cell:active, .letter-cell:active, .sym-cell:active, .rune-cell:active {
       transform: scale(0.95);
     }
-    .scale-cell.locked, .letter-cell.locked {
+    .scale-cell.locked, .letter-cell.locked, .sym-cell.locked, .rune-cell.locked {
       border-color: #d4d4d4;
       color: #fff;
       background: #171717;
@@ -132,18 +150,25 @@
       color: #777;
       font-style: italic;
     }
-    .empty-slot {
-      border: 1px dashed #2a2a2a;
-      padding: 45px 25px;
-      color: #444;
-      font-size: 13px;
-      letter-spacing: 2px;
-      cursor: pointer;
-    }
     .phase-tag {
       font-size: 11px;
       color: #555;
       letter-spacing: 2px;
+    }
+    .terminus-seal {
+      border: 1px solid #333;
+      background: #090909;
+      padding: 22px 18px;
+      width: 100%;
+      max-width: 340px;
+      letter-spacing: 2px;
+      font-size: 12px;
+      color: #e0e0e0;
+      line-height: 1.8;
+    }
+    .terminus-seal.sealed {
+      border-color: #d4d4d4;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.08);
     }
   </style>
 </head>
@@ -151,9 +176,9 @@
 
   <div class="header">SECTOR <span id="sector-num">01</span> // 05</div>
 
-  <!-- HALAMAN 1: KLIK KUPU-KUPU -->
+  <!-- STAGE 1 -->
   <div class="stage active" id="page-1">
-    <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100" xmlns="http://w3.org">
+    <svg class="butterfly" id="trigger-1" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <path d="M50 35 C48 25, 45 20, 40 15 M50 35 C52 25, 55 20, 60 15" stroke="#e0e0e0" stroke-width="1.5" fill="none"/>
       <path d="M48 38 C30 15, 5 20, 12 45 C16 58, 35 55, 48 50 Z"/>
       <path d="M52 38 C70 15, 95 20, 88 45 C84 58, 65 55, 52 50 Z"/>
@@ -170,7 +195,7 @@
     <div class="clue-hint">Touch the chrysalis to awaken.</div>
   </div>
 
-  <!-- HALAMAN 2: THE SCALE CIPHER (4099 -> 04 -> 06 -> 9904) -->
+  <!-- STAGE 2 -->
   <div class="stage" id="page-2">
     <div class="riddle-box">
       I. Begin with the prime key that summoned you.<br>
@@ -183,7 +208,7 @@
     <div class="status-line" id="status-p2">SEQUENCE: 0 / 4</div>
   </div>
 
-  <!-- HALAMAN 3: BOOK CIPHER (PUISI & KOORDINAT -> MORPH) -->
+  <!-- STAGE 3 -->
   <div class="stage" id="page-3">
     <div class="riddle-box">
       SILENT WINGS FOLD IN SHADOW<br>
@@ -198,14 +223,35 @@
     <div class="status-line" id="status-p3">GLYPHS: 0 / 5</div>
   </div>
 
-  <!-- HALAMAN 4: KOSONG -->
+  <!-- STAGE 4 -->
   <div class="stage" id="page-4">
-    <div class="empty-slot" id="trigger-4">[ 04 // EMPTY CHAMBER ]</div>
+    <div class="riddle-box">
+      HEX TO ASCII &rarr; MIRROR THE WING AXIS.<br>
+      Decode the first four glyphs of the adult form.<br>
+      Strike each mirrored node in exact order.
+    </div>
+
+    <div class="cipher-coords">0x49 &nbsp; 0x4D &nbsp; 0x41 &nbsp; 0x47</div>
+
+    <div class="sym-grid" id="grid-p4"></div>
+    <div class="status-line" id="status-p4">SYMMETRY: 0 / 4</div>
   </div>
 
-  <!-- HALAMAN 5: AKHIR -->
+  <!-- STAGE 5 -->
   <div class="stage" id="page-5">
-    <div class="empty-slot">[ 05 // END OF CURRENT PATH ]</div>
+    <div class="riddle-box">
+      FUTHARK PRIME LOCK // 4099<br>
+      &#x16B2; = 4 &nbsp; &#x16DF; = 0 &nbsp; &#x16C9; = 9<br>
+      Bind the four runes to seal the threshold.
+    </div>
+
+    <div class="rune-grid" id="grid-p5"></div>
+    <div class="status-line" id="status-p5">SEAL: 0 / 4</div>
+    <div class="terminus-seal" id="terminus-box" style="margin-top: 14px; display: none;">
+      LEPIDOPTERA-01 // 4099<br>
+      WINGS UNFOLDED.<br>
+      NO RETURN.
+    </div>
   </div>
 
   <div class="phase-tag" id="phase-label">PHASE I // AWAKENING</div>
@@ -216,11 +262,10 @@
       "PHASE I // AWAKENING",
       "PHASE II // THE SCALE CIPHER",
       "PHASE III // LIBER LEPIDOPTERA",
-      "PHASE IV // UNASSIGNED",
+      "PHASE IV // BILATERAL SYMMETRY",
       "PHASE V // TERMINUS"
     ];
 
-    // Kunci tombol Back browser (One-way)
     history.pushState(null, null, location.href);
     window.onpopstate = function () {
       history.go(1);
@@ -246,10 +291,10 @@
       }, 450);
     }
 
-    // HALAMAN 1
+    // STAGE 1
     document.getElementById('trigger-1').addEventListener('click', () => advanceTo(2));
 
-    // HALAMAN 2
+    // STAGE 2
     const decoysP2 = [
       "02", "04", "06", "08",
       "12", "16", "3301", "4019",
@@ -285,7 +330,7 @@
       gridP2.appendChild(cell);
     });
 
-    // HALAMAN 3 (BOOK CIPHER -> MORPH)
+    // STAGE 3
     const lettersP3 = [
       "A", "B", "D", "E", "G",
       "H", "I", "K", "L", "M",
@@ -321,8 +366,84 @@
       gridP3.appendChild(cell);
     });
 
-    // HALAMAN 4 Sementara (Kosong)
-    document.getElementById('trigger-4').addEventListener('click', () => advanceTo(5));
+    // STAGE 4
+    const cellsP4 = [
+      { id: "L1", label: "I" }, { id: "L2", label: "X" }, { id: "R2", label: "Z" }, { id: "R1", label: "I" },
+      { id: "L3", label: "M" }, { id: "L4", label: "Q" }, { id: "R4", label: "W" }, { id: "R3", label: "M" },
+      { id: "L5", label: "A" }, { id: "L6", label: "E" }, { id: "R6", label: "N" }, { id: "R5", label: "A" },
+      { id: "L7", label: "G" }, { id: "L8", label: "O" }, { id: "R8", label: "S" }, { id: "R7", label: "G" }
+    ];
+    const targetP4 = ["R1", "R3", "R5", "R7"];
+    let stepP4 = 0;
+
+    const gridP4 = document.getElementById('grid-p4');
+    const statusP4 = document.getElementById('status-p4');
+
+    cellsP4.forEach(item => {
+      const cell = document.createElement('div');
+      cell.className = 'sym-cell';
+      cell.textContent = item.label;
+      cell.dataset.id = item.id;
+      cell.addEventListener('click', () => {
+        if (cell.classList.contains('locked')) return;
+        if (item.id === targetP4[stepP4]) {
+          cell.classList.add('locked');
+          stepP4++;
+          statusP4.textContent = `SYMMETRY: ${stepP4} / 4`;
+          if (stepP4 === targetP4.length) {
+            statusP4.textContent = "AXIS ALIGNED";
+            setTimeout(() => advanceTo(5), 650);
+          }
+        } else {
+          stepP4 = 0;
+          gridP4.querySelectorAll('.sym-cell').forEach(c => c.classList.remove('locked'));
+          triggerError(statusP4, "SYMMETRY: 0 / 4");
+        }
+      });
+      gridP4.appendChild(cell);
+    });
+
+    // STAGE 5
+    const runesP5 = [
+      "\u16B2", "\u16DF", "\u16C9", "\u16CA",
+      "\u16A0", "\u16B1", "\u16C1", "\u16D2",
+      "\u16D6", "\u16DA", "\u16DE", "\u16E6",
+      "\u16A6", "\u16B9", "\u16C7", "\u16DC"
+    ];
+    const targetP5 = ["\u16B2", "\u16DF", "\u16C9", "\u16C9"];
+    let stepP5 = 0;
+    let sealedP5 = false;
+
+    const gridP5 = document.getElementById('grid-p5');
+    const statusP5 = document.getElementById('status-p5');
+    const terminusBox = document.getElementById('terminus-box');
+
+    runesP5.forEach((rune, idx) => {
+      const cell = document.createElement('div');
+      cell.className = 'rune-cell';
+      cell.textContent = rune;
+      cell.dataset.idx = idx;
+      cell.addEventListener('click', () => {
+        if (sealedP5) return;
+        const expected = targetP5[stepP5];
+        if (rune === expected && !cell.classList.contains('locked')) {
+          cell.classList.add('locked');
+          stepP5++;
+          statusP5.textContent = `SEAL: ${stepP5} / 4`;
+          if (stepP5 === targetP5.length) {
+            sealedP5 = true;
+            statusP5.textContent = "TERMINUS SEALED";
+            terminusBox.style.display = "block";
+            terminusBox.classList.add("sealed");
+          }
+        } else {
+          stepP5 = 0;
+          gridP5.querySelectorAll('.rune-cell').forEach(c => c.classList.remove('locked'));
+          triggerError(statusP5, "SEAL: 0 / 4");
+        }
+      });
+      gridP5.appendChild(cell);
+    });
   </script>
 </body>
 </html>
